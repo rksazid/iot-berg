@@ -73,7 +73,11 @@ export function ReceiptsPage() {
 
   const handleDelete = async (id) => {
     if (confirm(`Are you sure you want to delete receipt ${id}?`)) {
-      await workOrderStore.deleteReceiptAsync(id)
+      try {
+        await workOrderStore.deleteReceiptAsync(id)
+      } catch (err) {
+        alert(`Receipt not deleted: ${err.message}`)
+      }
       loadReceipts()
     }
   }

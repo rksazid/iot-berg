@@ -310,21 +310,3 @@ export async function deleteEmployeeDocumentNeon(id) {
   await ensureSchema(sql)
   await sql`DELETE FROM employee_documents WHERE id = ${id} OR document_ref = ${id}`
 }
-
-export async function seedNeonIfEmpty({
-  workOrders = [],
-  receipts = [],
-  partners = [],
-  employees = [],
-  employeeDocuments = [],
-}) {
-  const current = await readAllFromNeon()
-  if (!current || current.initialized) return current
-  for (const wo of workOrders) await upsertWorkOrderNeon(wo)
-  for (const rec of receipts) await upsertReceiptNeon(rec)
-  for (const p of partners) await upsertPartnerNeon(p)
-  for (const emp of employees) await upsertEmployeeNeon(emp)
-  for (const doc of employeeDocuments) await upsertEmployeeDocumentNeon(doc)
-  return await readAllFromNeon()
-}
-

@@ -1,4 +1,5 @@
 import { numberToWordsBDT } from './numberToWords.js'
+import { adminRequest, registryAction } from './adminApi.js'
 
 const WO_STORAGE_KEY = 'iotberg_work_orders_v5'
 const REC_STORAGE_KEY = 'iotberg_payment_receipts_v5'
@@ -34,105 +35,7 @@ export function generateReceiptNumber(existingIds = []) {
   return generateNonRevealingId('IB-REC', existingIds)
 }
 
-const INITIAL_WORK_ORDERS = [
-  {
-    id: 'IBSET-WO-2611-A8K4',
-    workOrderRef: 'IBSET-WO-2611-A8K4',
-    clientPoRef: 'SIIL - A10003',
-    clientName: 'Sazin Innovative Industries Ltd.',
-    clientContactPerson: 'Engr. Mr. Sabbir Ahmed',
-    clientContactPhone: '01303-215742',
-    requestedBy: 'Rakibul Milon (Rakib)',
-    clientDepartment: 'IT (Website)',
-    clientEmail: 'sazin.ltd@gmail.com',
-    clientBillingEmail: 'sazin.ltd2020@gmail.com',
-    clientPhone: '+88-02-9007014',
-    clientAddress: 'Road-30, House-432, Mohakhali DOHS, Dhaka, Bangladesh',
-    clientWebsite: 'www.sazin.com.bd',
-    projectName: 'Sazin Business Website (Canada & Bangladesh)',
-    projectScope:
-      'Industrial B2B Website & Dual CMS (Canada & Bangladesh). Includes Public Website Shell, Homepage & Corporate, Product Catalogue, Technical PDP, Product Comparison (MVP), Industries & Applications, CAD & Document Center. Canadian Domain: www.flxcore.ca | BD Domain: To be shared later.',
-    jobType: 'Industrial B2B Website',
-    billTo: 'MD. Rezaul Karim',
-    // Financial Breakdown as per Work Order IBSET-WO-2611-A8K4 (Client PO: SIIL - A10003)
-    coreContractValue: 450000,
-    serverCharge: 30000, // Yearly Server Charge & Maintenance Fee
-    serverPeriod: '1 Year',
-    maintenanceCharge: 0, // Bundled into yearly operational fee
-    maintenancePeriod: '1 Year',
-    otherAdditionalCharge: 0,
-    otherAdditionalNote: 'Yearly Server Charge & Maintenance Fee',
-    totalAdditionalCharges: 30000,
-    contractValue: 480000, // Subtotal + Additional = 480,000 BDT
-    hasAdditionalCharges: true,
-    status: 'active',
-    orderDate: '2026-11-02', // 02.11.26
-    deliveryDate: '2027-01-31',
-    specialInstructions: [
-      '01. Initial 90-Days Post-Launch Warranty & Free Support',
-      '02. 3-Year Service & Maintenance Agreement + 2-Year Extension Option',
-      '03. Major revisions will be billed according to the scope of work (negotiable)',
-      '04. Client is responsible for Yearly domain charge',
-    ],
-    milestones: [
-      { step: '01', pct: '20%', desc: 'Scope freeze, UX baseline, deployment plan (Advance)', amount: 96000 },
-      { step: '02', pct: '30%', desc: 'Catalogue, comparison MVP, CMS, revisions hardened', amount: 144000 },
-      { step: '03', pct: '30%', desc: 'Search, filters, CAD center, RFQ, launch dataset', amount: 144000 },
-      { step: '04', pct: '20%', desc: 'SQA verification, SSL/CDN cutover, final handover', amount: 96000 },
-    ],
-    notes:
-      'Official signed Work Order IBSET-WO-2611-A8K4 (Client PO: SIIL - A10003). Initial 90-Days post-launch warranty & free support included. 3-Year service & maintenance agreement with 2-year extension option. Client responsible for yearly domain charge.',
-    scannedDocUrl: '/work-orders/SIIL-A10003-scan.jpg',
-    pdfDocUrl: '/work-orders/SIIL-A10003-work-order.pdf',
-    createdAt: '2026-11-02T10:00:00.000Z',
-    updatedAt: '2026-11-08T11:00:00.000Z',
-  },
-]
-
-const INITIAL_RECEIPTS = [
-  {
-    id: 'IB-REC-2611-7C4N',
-    receiptNumber: 'IB-REC-2611-7C4N',
-    workOrderId: 'IBSET-WO-2611-A8K4',
-    workOrderRef: 'IBSET-WO-2611-A8K4',
-    clientPoRef: 'SIIL - A10003',
-    clientName: 'Sazin Innovative Industries Ltd.',
-    clientContactPerson: 'Engr. Mr. Sabbir Ahmed (Mob: 01303-215742)',
-    clientEmail: 'sazin.ltd@gmail.com',
-    clientAddress: 'Road-30, House-432, Mohakhali DOHS, Dhaka, Bangladesh',
-    projectName: 'Sazin Business Website (Canada & Bangladesh)',
-    amount: 90000,
-    amountInWords: 'Ninety Thousand BDT Only',
-    paymentHead: 'Advance Payment',
-    paymentCategory: 'Advance Payment',
-    paymentMode: 'Cash',
-    paymentDate: '2026-11-08',
-    receiptDate: '2026-11-08',
-    transactionNote:
-      'Advance cash payment received against Work Order IBSET-WO-2611-A8K4 (Client PO: SIIL - A10003) for Milestone 01 (Scope freeze, UX baseline & deployment plan).',
-    totalContractValue: 480000,
-    coreContractValue: 450000,
-    serverCharge: 30000,
-    serverPeriod: '1 Year',
-    maintenanceCharge: 0,
-    maintenancePeriod: '1 Year',
-    totalAdditionalCharges: 30000,
-    balanceRemaining: 390000, // 480,000 - 90,000
-    signatoryName: 'MD. Rezaul Karim',
-    signatoryRole: 'Project Manager & Team Lead',
-    signatoryCompany: 'IoT-Berg Engineering',
-    signatoryEmail: 'rksazid@gmail.com',
-    signatureUrl: null,
-    signatureDataUrl: null,
-    sealEnabled: true,
-    status: 'pending_approval',
-    verificationHash: '9a4f8b2c1e7d0356ae29c54f8b190a3d4e7f81b0c3d2e5f6a7b8c9d0e1f2a3b4',
-    createdAt: '2026-11-08T14:30:00.000Z',
-    updatedAt: '2026-11-08T14:30:00.000Z',
-  },
-]
-
-const INITIAL_PARTNERS = [
+export const INITIAL_PARTNERS = [
   {
     id: 'IB-PTR-2611-SAZIN',
     name: 'Sazin Innovative Industries Ltd.',
@@ -227,29 +130,19 @@ function persist(key, data) {
   }
 }
 
-async function postRegistryAction(payload) {
-  if (typeof window === 'undefined' || typeof fetch !== 'function') {
-    return null
-  }
+// Applies a change to the local copy and sends it to the server. If the server
+// refuses, the local copy goes back to what it was and the caller gets the error.
+async function commit(key, change, toPayload) {
+  const before = localStorage.getItem(key)
+  const result = change()
   try {
-    const res = await fetch('/api/registry', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...payload,
-        seed: {
-          workOrders: INITIAL_WORK_ORDERS,
-          receipts: INITIAL_RECEIPTS,
-          partners: INITIAL_PARTNERS,
-        },
-      }),
-    })
-    if (!res.ok) return null
-    return await res.json()
+    await registryAction(toPayload(result))
   } catch (err) {
-    console.warn('Cloud registry sync warning:', err.message)
-    return null
+    if (before === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, before)
+    throw err
   }
+  return result
 }
 
 export const workOrderStore = {
@@ -258,135 +151,35 @@ export const workOrderStore = {
     return localStorage.getItem(BACKEND_INFO_KEY) || 'vercel-blob'
   },
 
-  /**
-   * Synchronize local cache with cloud registry (/api/registry - Neon Postgres or Vercel Blob).
-   */
+  /** Replaces the local copy with the server's records. */
   async syncFromCloud() {
-    if (typeof window === 'undefined' || typeof fetch !== 'function') {
-      return {
-        workOrders: this.getWorkOrders(),
-        receipts: this.getReceipts(),
-        partners: this.getPartners(),
-        storageBackend: 'local',
-      }
-    }
+    let synced = false
     try {
-      const res = await fetch('/api/registry', { cache: 'no-store' })
-      if (!res.ok) {
-        return {
-          workOrders: this.getWorkOrders(),
-          receipts: this.getReceipts(),
-          partners: this.getPartners(),
-          storageBackend: this.getStorageBackend(),
-        }
-      }
-      const data = await res.json()
-      if (data.storageBackend && window.localStorage) {
-        localStorage.setItem(BACKEND_INFO_KEY, data.storageBackend)
-      }
-      if (data.initialized && Array.isArray(data.workOrders) && Array.isArray(data.receipts)) {
-        const localRecs = loadStored(REC_STORAGE_KEY, INITIAL_RECEIPTS)
-        const remoteRecs = data.receipts.map((remoteRec) => {
-          const localMatch = localRecs.find(
-            (l) => l.id === remoteRec.id || l.receiptNumber === remoteRec.receiptNumber,
-          )
-          if (
-            localMatch?.updatedAt &&
-            remoteRec?.updatedAt &&
-            new Date(localMatch.updatedAt) > new Date(remoteRec.updatedAt)
-          ) {
-            return localMatch
-          }
-          return remoteRec
-        })
-        persist(WO_STORAGE_KEY, data.workOrders)
-        persist(REC_STORAGE_KEY, remoteRecs)
-        if (Array.isArray(data.partners) && data.partners.length > 0) {
-          persist(PARTNERS_STORAGE_KEY, data.partners)
-        }
-        return {
-          workOrders: this.getWorkOrders(),
-          receipts: this.getReceipts(),
-          partners: this.getPartners(),
-          storageBackend: data.storageBackend || 'vercel-blob',
-          synced: true,
-        }
-      }
-      // Registry is empty on cloud -> seed it with initial data cleanly
-      const localWos = loadStored(WO_STORAGE_KEY, INITIAL_WORK_ORDERS)
-      const localRecs = loadStored(REC_STORAGE_KEY, INITIAL_RECEIPTS)
-      const localPartners = loadStored(PARTNERS_STORAGE_KEY, INITIAL_PARTNERS)
-      await postRegistryAction({
-        action: 'bootstrap',
-        workOrders: localWos,
-        receipts: localRecs,
-        partners: localPartners,
-      })
-      return {
-        workOrders: this.getWorkOrders(),
-        receipts: this.getReceipts(),
-        partners: this.getPartners(),
-        storageBackend: data.storageBackend || 'vercel-blob',
-        bootstrapped: true,
-      }
+      const data = await adminRequest('/api/registry')
+      localStorage.setItem(BACKEND_INFO_KEY, data.storageBackend)
+      persist(WO_STORAGE_KEY, data.workOrders)
+      persist(REC_STORAGE_KEY, data.receipts)
+      persist(PARTNERS_STORAGE_KEY, data.partners)
+      synced = true
     } catch (err) {
-      console.warn('Cloud sync skipped:', err.message)
-      return {
-        workOrders: this.getWorkOrders(),
-        receipts: this.getReceipts(),
-        partners: this.getPartners(),
-        storageBackend: this.getStorageBackend(),
-      }
+      console.warn('Registry sync failed:', err.message)
+    }
+    return {
+      workOrders: this.getWorkOrders(),
+      receipts: this.getReceipts(),
+      partners: this.getPartners(),
+      storageBackend: this.getStorageBackend(),
+      synced,
     }
   },
 
-  /**
-   * Dynamic single-receipt fetch from cloud registry (falls back cleanly to local storage).
-   */
-  async fetchReceiptById(id) {
-    if (!id) return null
-    const localCached = this.getReceipt(id)
-    if (typeof window !== 'undefined' && typeof fetch === 'function') {
-      try {
-        const res = await fetch(`/api/registry?id=${encodeURIComponent(id)}`, { cache: 'no-store' })
-        if (res.ok) {
-          const data = await res.json()
-          if (data?.receipt) {
-            if (
-              localCached?.updatedAt &&
-              data.receipt?.updatedAt &&
-              new Date(localCached.updatedAt) > new Date(data.receipt.updatedAt)
-            ) {
-              return localCached
-            }
-            // Merge into local cache
-            const current = loadStored(REC_STORAGE_KEY, INITIAL_RECEIPTS)
-            const idx = current.findIndex(
-              (r) => r.id === data.receipt.id || r.receiptNumber === data.receipt.receiptNumber,
-            )
-            if (idx >= 0) {
-              current[idx] = data.receipt
-            } else {
-              current.unshift(data.receipt)
-            }
-            persist(REC_STORAGE_KEY, current)
-            return data.receipt
-          }
-        } else if (res.status === 404) {
-          const body = await res.json().catch(() => null)
-          if (body?.initialized) {
-            return localCached
-          }
-        }
-      } catch (err) {
-        console.warn('Dynamic receipt lookup fallback to local:', err.message)
-      }
-    }
-    return localCached
+  /** Removes client records from this browser on sign out. */
+  clearLocal() {
+    for (const key of [WO_STORAGE_KEY, REC_STORAGE_KEY, PARTNERS_STORAGE_KEY]) localStorage.removeItem(key)
   },
 
   getWorkOrders() {
-    const rawOrders = loadStored(WO_STORAGE_KEY, INITIAL_WORK_ORDERS)
+    const rawOrders = loadStored(WO_STORAGE_KEY, [])
     const receipts = this.getReceipts()
 
     return rawOrders.map((wo) => {
@@ -451,7 +244,7 @@ export const workOrderStore = {
   },
 
   _prepareWorkOrder(workOrderData) {
-    const all = loadStored(WO_STORAGE_KEY, INITIAL_WORK_ORDERS)
+    const all = loadStored(WO_STORAGE_KEY, [])
     const now = new Date().toISOString()
 
     const coreVal = Number(workOrderData.coreContractValue) || Number(workOrderData.contractValue) || 0
@@ -509,34 +302,21 @@ export const workOrderStore = {
     return savedItem
   },
 
-  saveWorkOrder(workOrderData) {
-    const savedItem = this._prepareWorkOrder(workOrderData)
-    postRegistryAction({ action: 'saveWorkOrder', workOrder: savedItem })
-    return savedItem
-  },
-
-  async saveWorkOrderAsync(workOrderData) {
-    const savedItem = this._prepareWorkOrder(workOrderData)
-    await postRegistryAction({ action: 'saveWorkOrder', workOrder: savedItem })
-    return savedItem
-  },
-
-  deleteWorkOrder(id) {
-    const all = loadStored(WO_STORAGE_KEY, INITIAL_WORK_ORDERS).filter((item) => item.id !== id)
-    persist(WO_STORAGE_KEY, all)
-    postRegistryAction({ action: 'deleteWorkOrder', id })
-    return true
+  saveWorkOrderAsync(workOrderData) {
+    return commit(
+      WO_STORAGE_KEY,
+      () => this._prepareWorkOrder(workOrderData),
+      (workOrder) => ({ action: 'saveWorkOrder', workOrder }),
+    )
   },
 
   async deleteWorkOrderAsync(id) {
-    const all = loadStored(WO_STORAGE_KEY, INITIAL_WORK_ORDERS).filter((item) => item.id !== id)
-    persist(WO_STORAGE_KEY, all)
-    await postRegistryAction({ action: 'deleteWorkOrder', id })
-    return true
+    await registryAction({ action: 'deleteWorkOrder', id })
+    persist(WO_STORAGE_KEY, loadStored(WO_STORAGE_KEY, []).filter((item) => item.id !== id))
   },
 
   getReceipts() {
-    return loadStored(REC_STORAGE_KEY, INITIAL_RECEIPTS)
+    return loadStored(REC_STORAGE_KEY, [])
   },
 
   getReceipt(id) {
@@ -683,62 +463,17 @@ export const workOrderStore = {
     return savedItem
   },
 
-  saveReceipt(receiptData) {
-    const savedItem = this._prepareReceipt(receiptData)
-    postRegistryAction({ action: 'saveReceipt', receipt: savedItem })
-    return savedItem
-  },
-
-  async saveReceiptAsync(receiptData) {
-    const savedItem = this._prepareReceipt(receiptData)
-    await postRegistryAction({ action: 'saveReceipt', receipt: savedItem })
-    return savedItem
-  },
-
-  approveReceipt(id, signatureUrl = null, signatureDataUrl = null) {
-    const all = this.getReceipts()
-    const index = all.findIndex((r) => r.id === id || r.receiptNumber === id)
-    if (index >= 0) {
-      const now = new Date().toISOString()
-      const randomSeed = Math.random().toString(36).substring(2, 15)
-      const hash = `ib_${Date.now().toString(16)}_${randomSeed}_approved`
-      all[index] = {
-        ...all[index],
-        status: 'verified',
-        verificationHash: hash,
-        signatureUrl: signatureUrl !== null ? signatureUrl : all[index].signatureUrl,
-        signatureDataUrl:
-          signatureDataUrl !== null ? signatureDataUrl : all[index].signatureDataUrl,
-        approvedAt: now,
-        updatedAt: now,
-      }
-      persist(REC_STORAGE_KEY, all)
-      postRegistryAction({ action: 'saveReceipt', receipt: all[index] })
-      return all[index]
-    }
-    return null
-  },
-
-  async approveReceiptAsync(id, signatureUrl = null, signatureDataUrl = null) {
-    const approved = this.approveReceipt(id, signatureUrl, signatureDataUrl)
-    if (approved) {
-      await postRegistryAction({ action: 'saveReceipt', receipt: approved })
-    }
-    return approved
-  },
-
-  deleteReceipt(id) {
-    const all = this.getReceipts().filter((item) => item.id !== id && item.receiptNumber !== id)
-    persist(REC_STORAGE_KEY, all)
-    postRegistryAction({ action: 'deleteReceipt', id })
-    return true
+  saveReceiptAsync(receiptData) {
+    return commit(
+      REC_STORAGE_KEY,
+      () => this._prepareReceipt(receiptData),
+      (receipt) => ({ action: 'saveReceipt', receipt }),
+    )
   },
 
   async deleteReceiptAsync(id) {
-    const all = this.getReceipts().filter((item) => item.id !== id && item.receiptNumber !== id)
-    persist(REC_STORAGE_KEY, all)
-    await postRegistryAction({ action: 'deleteReceipt', id })
-    return true
+    await registryAction({ action: 'deleteReceipt', id })
+    persist(REC_STORAGE_KEY, this.getReceipts().filter((item) => item.id !== id && item.receiptNumber !== id))
   },
 
   getSummaryStats() {
@@ -824,16 +559,16 @@ export const workOrderStore = {
     return savedItem
   },
 
-  async savePartnerAsync(partnerData) {
-    const savedItem = this._preparePartner(partnerData)
-    await postRegistryAction({ action: 'savePartner', partner: savedItem })
-    return savedItem
+  savePartnerAsync(partnerData) {
+    return commit(
+      PARTNERS_STORAGE_KEY,
+      () => this._preparePartner(partnerData),
+      (partner) => ({ action: 'savePartner', partner }),
+    )
   },
 
   async deletePartnerAsync(id) {
-    const all = loadStored(PARTNERS_STORAGE_KEY, INITIAL_PARTNERS).filter((item) => item.id !== id)
-    persist(PARTNERS_STORAGE_KEY, all)
-    await postRegistryAction({ action: 'deletePartner', id })
-    return true
+    await registryAction({ action: 'deletePartner', id })
+    persist(PARTNERS_STORAGE_KEY, loadStored(PARTNERS_STORAGE_KEY, []).filter((item) => item.id !== id))
   },
 }

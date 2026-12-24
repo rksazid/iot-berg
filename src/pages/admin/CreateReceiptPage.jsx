@@ -118,7 +118,8 @@ export function CreateReceiptPage() {
         if (localMatch && active) {
           populateFromExisting(localMatch)
         }
-        const remoteMatch = await workOrderStore.fetchReceiptById(editId)
+        await workOrderStore.syncFromCloud()
+        const remoteMatch = workOrderStore.getReceipt(editId)
         if (remoteMatch && active) {
           populateFromExisting(remoteMatch)
         }

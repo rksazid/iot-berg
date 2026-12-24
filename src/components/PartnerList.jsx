@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
-import { workOrderStore } from '../lib/workOrderStore'
+import { INITIAL_PARTNERS } from '../lib/workOrderStore'
 import { Icon } from './ui/Icon'
-
-const activeOnly = (partners) => partners.filter((partner) => partner.active !== false)
 
 function initialsOf(name) {
   return (name || 'IB')
@@ -14,13 +12,16 @@ function initialsOf(name) {
 }
 
 export function PartnerList() {
-  const [partners, setPartners] = useState(() => activeOnly(workOrderStore.getPartners()))
+  const [partners, setPartners] = useState(INITIAL_PARTNERS)
 
   useEffect(() => {
     let mounted = true
-    workOrderStore.syncFromCloud().then(({ partners: synced }) => {
-      if (mounted && Array.isArray(synced)) setPartners(activeOnly(synced))
-    })
+    fetch('/api/partners')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (mounted && Array.isArray(data?.partners)) setPartners(data.partners)
+      })
+      .catch(() => {}) // the built-in list stays on screen
     return () => {
       mounted = false
     }

@@ -1,8 +1,6 @@
-# IoT-Berg Operational Access Credentials
+# IoT-Berg Admin Accounts
 
-> **Confidential Document**
-> This file contains administrative and operational credentials for the IoT-Berg Operations Portal.
-> **Note:** All test/demo credentials (`admin123`, `manager123`, `auditor123`) and quick-login pills have been completely removed from the live website interface for production security.
+Who can sign in to the admin portal and what each account may do. This file holds no passwords: they are stored as hashes in the Vercel project settings. The passwords that used to be listed here no longer work.
 
 ---
 
@@ -13,7 +11,7 @@
 
 ---
 
-## 2. Active User Credentials
+## 2. Accounts
 
 ### Account 1: Primary Administrator (Team Lead)
 *Full superuser privileges across all modules.*
@@ -26,8 +24,6 @@
 | **Primary Username** | `rksazid` |
 | **Primary Email** | `rksazid@gmail.com` |
 | **Accepted Alternate Emails** | `admin@iotberg.com`, `admin@iot-berg.com`, `lead@iotberg.com` |
-| **Primary Production Password** | `IoTberg#2026@Lead` |
-| **Accepted Alternative Passwords** | `IB@Admin#2026!`, `iotberg2026`, `rksazid` |
 
 ---
 
@@ -42,8 +38,6 @@
 | **Primary Username** | `manager` |
 | **Primary Email** | `finance@iotberg.com` |
 | **Accepted Alternate Emails** | `finance@iotberg.cloud`, `manager@iotberg.com` |
-| **Primary Production Password** | `IoTberg#2026@Finance` |
-| **Accepted Alternative Passwords** | `IB@Manager#2026!`, `finance2026` |
 
 ---
 
@@ -58,8 +52,6 @@
 | **Primary Username** | `auditor` |
 | **Primary Email** | `auditor@iotberg.com` |
 | **Accepted Alternate Emails** | `auditor@iotberg.cloud` |
-| **Primary Production Password** | `IoTberg#2026@Audit` |
-| **Accepted Alternative Passwords** | `IB@Audit#2026!`, `audit2026` |
 
 ---
 
@@ -77,12 +69,6 @@
 
 ---
 
-## 4. How to Update or Rotate Credentials
+## 4. Setting or changing a password
 
-User records and allowed password hashes are defined in:
-- `src/context/AuthContext.jsx`
-
-To rotate a password:
-1. Update the password array under the relevant user in `src/context/AuthContext.jsx`.
-2. Update the record in this `CREDENTIALS.md` file.
-3. Commit and deploy (`npx vercel --prod --yes`).
+Run `npm run admin:password` (add `-- manager` or `-- auditor` for the other accounts). See "Admin access" in `README.md`.

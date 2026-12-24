@@ -6,7 +6,7 @@
 const APPROVED = { receipt: ['verified'], letter: ['issued'] }
 const TIMEOUT_MS = 15000
 
-const normalize = (value) => String(value ?? '').trim().toLowerCase()
+const normalize = (value) => String(value ?? '').replace(/\s+/g, '').toLowerCase()
 const matches = (record, id, ...keys) => keys.some((key) => normalize(record?.[key]) === normalize(id))
 
 function verdictFor(kind, record) {
@@ -29,23 +29,12 @@ export async function verifyDocument(id, fetchImpl = fetch) {
   const without = (verdict) => ({ verdict, kind: null, record: null })
 
   try {
-    const response = await request(`/api/registry?id=${encodeURIComponent(id)}`)
-    if (!response.ok && response.status !== 404) return without('unreachable')
-    const data = await response.json()
-    if (data?.initialized !== true) return without('unreachable')
-    if (data.receipt) {
-      return matches(data.receipt, id, 'id', 'receiptNumber')
-        ? found('receipt', data.receipt)
-        : without('unreachable')
-    }
-
-    // The single lookup covers receipts only, so letters come from the full list.
-    const listResponse = await request('/api/registry')
-    if (!listResponse.ok) return without('unreachable')
-    const list = await listResponse.json()
-    if (list?.initialized !== true) return without('unreachable')
-    const letter = (list.employeeDocuments || []).find((item) => matches(item, id, 'id', 'documentRef'))
-    return letter ? found('letter', letter) : without('missing')
+    const response = await request(`/api/verify?id=${encodeURIComponent(id)}`)
+    if (!response.ok) return without('unreachable')
+    const { kind, record } = await response.json()
+    if (kind === null) return without('missing')
+    const keys = kind === 'receipt' ? ['id', 'receiptNumber'] : ['id', 'documentRef']
+    return APPROVED[kind] && matches(record, id, ...keys) ? found(kind, record) : without('unreachable')
   } catch {
     return without('unreachable')
   }

@@ -127,15 +127,20 @@ export function WorkOrdersPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    await workOrderStore.saveWorkOrderAsync({
-      ...formData,
-      coreContractValue: Number(formData.coreContractValue) || 0,
-      serverCharge: Number(formData.serverCharge) || 0,
-      maintenanceCharge: Number(formData.maintenanceCharge) || 0,
-      otherAdditionalCharge: Number(formData.otherAdditionalCharge) || 0,
-      contractValue: calculatedGrandTotal,
-      totalAdditionalCharges: calculatedAddons,
-    })
+    try {
+      await workOrderStore.saveWorkOrderAsync({
+        ...formData,
+        coreContractValue: Number(formData.coreContractValue) || 0,
+        serverCharge: Number(formData.serverCharge) || 0,
+        maintenanceCharge: Number(formData.maintenanceCharge) || 0,
+        otherAdditionalCharge: Number(formData.otherAdditionalCharge) || 0,
+        contractValue: calculatedGrandTotal,
+        totalAdditionalCharges: calculatedAddons,
+      })
+    } catch (err) {
+      alert(`Work order not saved: ${err.message}`)
+      return
+    }
     setShowModal(false)
     setSearchParams({})
     loadOrders()
@@ -143,14 +148,22 @@ export function WorkOrdersPage() {
 
   const handleDelete = async (id) => {
     if (confirm(`Are you sure you want to delete work order ${id}?`)) {
-      await workOrderStore.deleteWorkOrderAsync(id)
+      try {
+        await workOrderStore.deleteWorkOrderAsync(id)
+      } catch (err) {
+        alert(`Work order not deleted: ${err.message}`)
+      }
       loadOrders()
     }
   }
 
   const handleDeleteReceiptFromModal = async (receiptId) => {
     if (confirm(`Are you sure you want to delete payment receipt ${receiptId}?`)) {
-      await workOrderStore.deleteReceiptAsync(receiptId)
+      try {
+        await workOrderStore.deleteReceiptAsync(receiptId)
+      } catch (err) {
+        alert(`Receipt not deleted: ${err.message}`)
+      }
       loadOrders()
     }
   }

@@ -35,6 +35,30 @@ Behavior:
 - The WebAssembly runtime is served from the installed `@mediapipe/tasks-vision` package by a small plugin in `vite.config.js`, so it always matches the JS version.
 - `npm test` runs the cropping, print-sheet and JPEG unit tests.
 
+## Admin access
+
+The admin panel at `/admin` signs in against the server (`api/session.js`). Passwords are stored only as hashes in the Vercel project settings, never in this repository. Until a password is set, nobody can sign in.
+
+Set or change a password:
+
+```bash
+npx vercel login               # once
+npm run admin:password         # the admin account; add "-- manager" or "-- auditor" for the others
+```
+
+The script asks for the password, saves its hash in Vercel and redeploys the site. Everyone is signed out when a password changes.
+
+The admin panel needs the API, so run it locally with `npx vercel dev`. For a local password, add the lines from `npm run admin:password -- admin --print` to `.env.local`.
+
+| Endpoint | Who can use it |
+|---|---|
+| `/api/registry` | Signed-in staff. Saving needs `admin` or `manager`, deleting needs `admin`. |
+| `/api/upload` | Signed-in `admin` or `manager` |
+| `/api/verify?id=` | Everyone. Returns one receipt or letter. |
+| `/api/partners` | Everyone. Returns active partners. |
+
+Records are stored in Neon Postgres (`DATABASE_URL`).
+
 ## Vercel Deployment
 
 This project includes `vercel.json` so direct visits to client-side routes like `/services/html-to-pdf` work correctly on Vercel.
