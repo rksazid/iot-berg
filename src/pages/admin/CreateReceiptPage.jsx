@@ -5,7 +5,9 @@ import { numberToWordsBDT, formatCurrencyBDT } from '../../lib/numberToWords'
 import { optimizeImage } from '../../lib/imageOptimizer'
 import { uploadToVercelBlob } from '../../lib/blobStorage'
 import { generateQrDataUrl } from '../../lib/qrCode'
+import { formatDate } from '../../lib/formatDate'
 import { useAuth } from '../../context/AuthContext'
+import { Field, ImageUpload, PageHead, Status } from '../../components/admin/ui'
 
 const PRESET_PAYMENT_HEADS = [
   'Advance Payment',
@@ -125,6 +127,8 @@ export function CreateReceiptPage() {
         }
       } else {
         await workOrderStore.syncFromCloud()
+        // On a fresh page load the orders only arrive now, so pick the default here.
+        if (active) setSelectedWoId((current) => current || workOrderStore.getWorkOrders()[0]?.id || '')
       }
       if (active) {
         setIsLoadedFromStorage(true)
@@ -289,7 +293,7 @@ export function CreateReceiptPage() {
       }
     } catch (err) {
       console.error('Signature optimization/upload failed:', err)
-      alert(`Signature processing note: ${err.message}`)
+      alert(`Signature not uploaded: ${err.message}`)
     } finally {
       setIsOptimizing(false)
       setIsUploading(false)
@@ -496,669 +500,246 @@ export function CreateReceiptPage() {
       }
     } catch (err) {
       console.error('Failed to save receipt:', err)
-      alert(`Receipt action failed: ${err.message}`)
+      alert(`Receipt not saved: ${err.message}`)
     } finally {
       setIsSaving(false)
     }
   }
 
+  const number = existingReceiptNumber || editId || 'Draft'
+  const isApproved = receiptStatus === 'verified'
+  const signature = signatureUrl || signatureDataUrl
+  const busy = isOptimizing ? 'Preparing the signature' : isUploading ? 'Uploading the signature' : null
+  const noteFor = (head) =>
+    `Received ${formatCurrencyBDT(amountNum)} via ${paymentMode.toLowerCase()} against Work Order ${selectedWoId} for ${head}.`
+
   return (
-    <div className="admin-subpage-view">
-      {/* Header */}
-      <div className="subpage-header glass-panel">
-        <div className="subpage-copy">
-          <span className="section-label">
-            {isEditMode ? 'Verify, Edit & Approve Payment Receipt' : 'Payment & Receipt Issuer'}
-          </span>
-          <h2 className="subpage-title">
-            {isEditMode
-              ? `Edit & Review Receipt ${existingReceiptNumber || editId}`
-              : 'Record Payment & Issue Receipt'}
-          </h2>
-          <p className="subpage-desc">
-            {isEditMode
-              ? 'Verify contract and payment details below, upload your authorized signature image, and approve the receipt.'
-              : 'Record advance or milestone payments under an authorized work order with online QR verification and instant PDF generation.'}
-          </p>
-        </div>
-        <div className="subpage-actions">
-          <Link to="/admin/receipts" className="button button-secondary">
-            ← Back to Receipts
-          </Link>
-        </div>
-      </div>
+    <>
+      <PageHead
+        title={isEditMode ? 'Review receipt' : 'New receipt'}
+        actions={<Link to="/admin/receipts" className="button button-secondary">All receipts</Link>}
+      >
+        <span className="ref">{number}</span>
+      </PageHead>
 
       {isEditMode && (
-        <div
-          className="review-mode-banner glass-panel"
-          style={
-            receiptStatus === 'verified'
-              ? {
-                  background: 'linear-gradient(135deg, rgba(209, 250, 229, 0.7), rgba(167, 243, 208, 0.4))',
-                  borderColor: '#6ee7b7',
-                }
-              : {}
-          }
-        >
-          <div
-            className="banner-icon"
-            style={
-              receiptStatus === 'verified'
-                ? { background: '#d1fae5', borderColor: '#6ee7b7', color: '#059669' }
-                : {}
-            }
-          >
-            {receiptStatus === 'verified' ? '✓' : '⏳'}
-          </div>
-          <div className="banner-content" style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <strong
-                style={{
-                  fontSize: '0.95rem',
-                  color: receiptStatus === 'verified' ? '#065f46' : '#92400e',
-                }}
-              >
-                {receiptStatus === 'verified'
-                  ? `Receipt ${existingReceiptNumber || editId} is Currently Approved & Active`
-                  : `Receipt ${existingReceiptNumber || editId} is in Edit & Review Mode`}
-              </strong>
-              <span className={receiptStatus === 'verified' ? 'status-live-chip' : 'status-pending-chip'}>
-                {receiptStatus === 'verified' ? '✓ Approved & Verified' : '⏳ Pending Signature & Approval'}
-              </span>
-            </div>
-            <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              {receiptStatus === 'verified'
-                ? 'Modifying fields or replacing the signature here will immediately update the live online verification registry.'
-                : 'Review all payment and client particulars, upload your signature image in Section 3 below, and click "Approve & Authorize Receipt".'}
-            </p>
-          </div>
-        </div>
+        <p className={`notice ${isApproved ? 'is-good' : 'is-wait'}`}>
+          {isApproved
+            ? 'This receipt is approved. Anything you change here also changes on its public page.'
+            : 'Check the details, add your signature, then approve. Until then the public page says it is not signed.'}
+        </p>
       )}
 
-      <div className="create-receipt-layout">
-        {/* Left: Input Form */}
-        <form onSubmit={(e) => handleSaveReceipt(e, 'verified')} className="receipt-form-panel glass-panel">
-          {/* 1. Work Order Selector */}
-          <div className="form-section-block">
-            <h3 className="panel-section-title">1. Link to Client Work Order</h3>
+      <div className="receipt-desk">
+        <form onSubmit={(e) => handleSaveReceipt(e, 'verified')}>
+          <fieldset>
+            <legend>Work order</legend>
+            <Field id="wo-select" label="Paid against" as="select" value={selectedWoId} onChange={(e) => setSelectedWoId(e.target.value)}>
+              <option value="">No work order</option>
+              {workOrders.map((wo) => (
+                <option key={wo.id} value={wo.id}>{wo.clientName} ({wo.id}), {formatCurrencyBDT(wo.balanceDue)} due</option>
+              ))}
+            </Field>
 
-            <div className="form-group">
-              <label htmlFor="wo-select">Select Work Order</label>
-              <select
-                id="wo-select"
-                className="form-input"
-                value={selectedWoId}
-                onChange={(e) => setSelectedWoId(e.target.value)}
-              >
-                <option value="">-- Standalone Receipt (No Linked Order) --</option>
-                {workOrders.map((wo) => (
-                  <option key={wo.id} value={wo.id}>
-                    {wo.id} - {wo.clientName} (Contract: {formatCurrencyBDT(wo.contractValue)} · Balance: {formatCurrencyBDT(wo.balanceDue)})
-                  </option>
-                ))}
-              </select>
+            <div className="form-row">
+              <Field id="client-name" label="Client" required value={clientName} onChange={(e) => setClientName(e.target.value)} />
+              <Field id="client-attn" label="Contact person and title" value={clientContactPerson} onChange={(e) => setClientContactPerson(e.target.value)} />
+            </div>
+            <Field id="project-title" label="Project" required value={projectName} onChange={(e) => setProjectName(e.target.value)} />
+          </fieldset>
+
+          <fieldset>
+            <legend>Payment</legend>
+            <Field
+              id="pay-head"
+              label="Payment for"
+              required
+              value={paymentHead}
+              onChange={(e) => setPaymentHead(e.target.value)}
+            />
+            <div className="chips" role="group" aria-label="Common payment types">
+              {PRESET_PAYMENT_HEADS.map((head) => (
+                <button
+                  key={head}
+                  type="button"
+                  aria-pressed={paymentHead === head}
+                  onClick={() => {
+                    setPaymentHead(head)
+                    if (selectedWoId) setTransactionNote(noteFor(head))
+                  }}
+                >
+                  {head}
+                </button>
+              ))}
             </div>
 
-            {selectedWo && (
-              <div className="wo-linked-info-card glass-panel">
-                <div className="wo-linked-header">
-                  <div>
-                    <span className="wo-tag">{selectedWo.id}</span>
-                    <strong className="wo-linked-client">{selectedWo.clientName}</strong>
-                  </div>
-                  <span className={`status-chip-sm ${selectedWo.status}`}>{selectedWo.status}</span>
-                </div>
-                <p className="wo-linked-project">{selectedWo.projectName}</p>
-                <div className="wo-linked-kpi-row">
-                  <div className="linked-kpi">
-                    <span>Total Contract:</span>
-                    <strong>{formatCurrencyBDT(selectedWo.contractValue)}</strong>
-                  </div>
-                  <div className="linked-kpi">
-                    <span>Already Received:</span>
-                    <strong style={{ color: '#059669' }}>{formatCurrencyBDT(previouslyReceived)}</strong>
-                  </div>
-                  <div className="linked-kpi">
-                    <span>Current Balance:</span>
-                    <strong style={{ color: currentBalanceDue > 0 ? '#d97706' : '#059669' }}>
-                      {formatCurrencyBDT(currentBalanceDue)}
-                    </strong>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="form-row-2col" style={{ marginTop: '0.75rem' }}>
-              <div className="form-group">
-                <label htmlFor="client-name">Payer / Client Company</label>
-                <input
-                  id="client-name"
-                  type="text"
-                  className="form-input"
-                  value={clientName}
-                  onChange={(e) => setClientName(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="client-attn">Contact Person & Title</label>
-                <input
-                  id="client-attn"
-                  type="text"
-                  className="form-input"
-                  value={clientContactPerson}
-                  onChange={(e) => setClientContactPerson(e.target.value)}
-                />
-              </div>
+            <div className="form-row">
+              <Field id="pay-amount" label="Amount in BDT" type="number" inputMode="numeric" required value={amount} onChange={(e) => handleAmountChange(e.target.value)} />
+              <Field id="pct-helper" label="Share of contract, %" type="number" step="0.1" inputMode="decimal" value={percentHelper} onChange={(e) => handlePercentHelperChange(e.target.value)} />
             </div>
-
-            <div className="form-group">
-              <label htmlFor="project-title">Project Engagement Scope</label>
-              <input
-                id="project-title"
-                type="text"
-                className="form-input"
-                value={projectName}
-                onChange={(e) => setProjectName(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          {/* 2. Payment Head, Amount & Particulars */}
-          <div className="form-section-block" style={{ marginTop: '1.25rem' }}>
-            <h3 className="panel-section-title">2. Payment Particulars & Amount</h3>
-
-            {/* Payment Head Selector with Presets */}
-            <div className="form-group">
-              <label htmlFor="pay-head">Payment Head (Category / Milestone)</label>
-              <div className="payment-head-presets">
-                {PRESET_PAYMENT_HEADS.map((head) => (
-                  <button
-                    key={head}
-                    type="button"
-                    className={`head-preset-chip ${paymentHead === head ? 'active' : ''}`}
-                    onClick={() => {
-                      setPaymentHead(head)
-                      if (selectedWoId) {
-                        setTransactionNote(
-                          `Received ${formatCurrencyBDT(amountNum)} via ${paymentMode.toLowerCase()} against Work Order ${selectedWoId} for ${head}.`,
-                        )
-                      }
-                    }}
-                  >
-                    {head}
-                  </button>
-                ))}
-              </div>
-              <input
-                id="pay-head"
-                type="text"
-                className="form-input"
-                placeholder="Or type custom payment head..."
-                value={paymentHead}
-                onChange={(e) => setPaymentHead(e.target.value)}
-                required
-                style={{ marginTop: '0.45rem' }}
-              />
-            </div>
-
-            {/* Quick Amount Calculator Helpers */}
             {totalContractValue > 0 && (
-              <div className="quick-amount-helper-box">
-                <span className="helper-label">Quick Calculator Helpers:</span>
-                <div className="quick-helper-pills">
-                  <button
-                    type="button"
-                    className="quick-pill-btn"
-                    onClick={() => applyQuickPill(Math.round(totalContractValue * 0.1), '10% Advance')}
-                  >
-                    10% ({formatCurrencyBDT(Math.round(totalContractValue * 0.1))})
-                  </button>
-                  <button
-                    type="button"
-                    className="quick-pill-btn"
-                    onClick={() => applyQuickPill(Math.round(totalContractValue * 0.2), '20% Advance')}
-                  >
-                    20% ({formatCurrencyBDT(Math.round(totalContractValue * 0.2))})
-                  </button>
-                  <button
-                    type="button"
-                    className="quick-pill-btn"
-                    onClick={() => applyQuickPill(Math.round(totalContractValue * 0.25), '25% Advance')}
-                  >
-                    25% ({formatCurrencyBDT(Math.round(totalContractValue * 0.25))})
-                  </button>
-                  <button
-                    type="button"
-                    className="quick-pill-btn"
-                    onClick={() => applyQuickPill(Math.round(totalContractValue * 0.5), '50% Milestone')}
-                  >
-                    50% ({formatCurrencyBDT(Math.round(totalContractValue * 0.5))})
-                  </button>
-                  {currentBalanceDue > 0 && (
-                    <button
-                      type="button"
-                      className="quick-pill-btn balance-fill"
-                      onClick={() => applyQuickPill(currentBalanceDue, 'Full Remaining Balance')}
-                    >
-                      Remaining Balance ({formatCurrencyBDT(currentBalanceDue)})
+              <div className="chips" role="group" aria-label="Common amounts">
+                {[
+                  [10, '10% Advance'],
+                  [20, '20% Advance'],
+                  [25, '25% Advance'],
+                  [50, '50% Milestone'],
+                ].map(([percent, label]) => {
+                  const value = Math.round((totalContractValue * percent) / 100)
+                  return (
+                    <button key={percent} type="button" onClick={() => applyQuickPill(value, label)}>
+                      {percent}%, {formatCurrencyBDT(value)}
                     </button>
-                  )}
-                </div>
+                  )
+                })}
+                {currentBalanceDue > 0 && (
+                  <button type="button" onClick={() => applyQuickPill(currentBalanceDue, 'Full Remaining Balance')}>
+                    All that is due, {formatCurrencyBDT(currentBalanceDue)}
+                  </button>
+                )}
               </div>
             )}
 
-            {/* Received Amount Input + Optional Percentage Helper */}
-            <div className="form-row-2col" style={{ marginTop: '0.5rem' }}>
-              <div className="form-group">
-                <label htmlFor="pay-amount">Payment Amount (BDT)</label>
-                <input
-                  id="pay-amount"
-                  type="number"
-                  className="form-input font-mono"
-                  style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0d9488' }}
-                  placeholder="e.g. 90000"
-                  value={amount}
-                  onChange={(e) => handleAmountChange(e.target.value)}
-                  required
-                />
-                <span className="input-hint">Enter exact BDT amount. Does not need to be a rounded percentage.</span>
-              </div>
+            <div className="form-row">
+              <Field id="pay-mode" label="Paid by" as="select" value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)}>
+                <option value="Cash">Cash</option>
+                <option value="Bank Wire">Bank transfer</option>
+                <option value="Account Payee Cheque">Account payee cheque</option>
+                <option value="bKash / MFS">bKash, Nagad or other MFS</option>
+              </Field>
+              <Field id="pay-date" label="Payment date" type="date" required value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} />
+            </div>
+            <Field
+              id="tx-note"
+              label="Details printed on the receipt"
+              as="textarea"
+              rows="3"
+              placeholder="Cheque number, transaction ID or milestone"
+              value={transactionNote}
+              onChange={(e) => setTransactionNote(e.target.value)}
+            />
 
-              <div className="form-group">
-                <label htmlFor="pct-helper">Percentage Helper (% of Contract)</label>
-                <div className="input-suffix-wrap">
-                  <input
-                    id="pct-helper"
-                    type="number"
-                    step="0.1"
-                    className="form-input font-mono"
-                    placeholder="e.g. 20"
-                    value={percentHelper}
-                    onChange={(e) => handlePercentHelperChange(e.target.value)}
-                  />
-                  <span className="input-suffix">%</span>
+            <dl className="sums">
+              <div><dt>Contract value</dt><dd>{formatCurrencyBDT(totalContractValue)}</dd></div>
+              <div><dt>Paid before</dt><dd>{formatCurrencyBDT(previouslyReceived)}</dd></div>
+              <div><dt>This payment</dt><dd>{formatCurrencyBDT(amountNum)}</dd></div>
+              <div className="is-total"><dt>Still due after this</dt><dd>{formatCurrencyBDT(balanceAfterThisPayment)}</dd></div>
+            </dl>
+          </fieldset>
+
+          <fieldset>
+            <legend>Signature</legend>
+            <div className="form-row">
+              <Field id="sign-name" label="Signed by" required value={signatoryName} onChange={(e) => setSignatoryName(e.target.value)} />
+              <Field id="sign-role" label="Title" required value={signatoryRole} onChange={(e) => setSignatoryRole(e.target.value)} />
+            </div>
+
+            <div className="tabs" role="group" aria-label="How to sign">
+              {[
+                ['upload', 'Image'],
+                ['draw', 'Draw'],
+                ['seal', 'Typed name'],
+              ].map(([mode, label]) => (
+                <button key={mode} type="button" aria-pressed={signatureMode === mode} onClick={() => setSignatureMode(mode)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {signatureMode === 'draw' && (
+              <div className="sign-pad">
+                <canvas
+                  ref={canvasRef}
+                  aria-label="Signature pad"
+                  onPointerDown={startDrawing}
+                  onPointerMove={draw}
+                  onPointerUp={stopDrawing}
+                  onPointerCancel={stopDrawing}
+                />
+                <div>
+                  <p className="sub">{busy || 'Sign with a finger, pen or mouse'}</p>
+                  <button type="button" className="button button-secondary button-sm" onClick={clearCanvas}>Clear</button>
                 </div>
-                <span className="input-hint">
-                  {totalContractValue > 0 && amountNum > 0
-                    ? `৳ ${amountNum.toLocaleString()} equals ${((amountNum / totalContractValue) * 100).toFixed(1)}% of ৳ ${totalContractValue.toLocaleString()}`
-                    : 'Optional percentage converter'}
-                </span>
               </div>
-            </div>
-
-            <div className="form-group">
-              <label>Amount in Words (Auto-generated)</label>
-              <div className="form-readonly-val font-italic">{amountWords}</div>
-            </div>
-
-            <div className="form-row-2col">
-              <div className="form-group">
-                <label htmlFor="pay-mode">Payment Mode</label>
-                <select
-                  id="pay-mode"
-                  className="form-input"
-                  value={paymentMode}
-                  onChange={(e) => setPaymentMode(e.target.value)}
-                >
-                  <option value="Cash">Cash Handover</option>
-                  <option value="Bank Wire">Bank Wire / Transfer</option>
-                  <option value="Account Payee Cheque">Account Payee Cheque</option>
-                  <option value="bKash / MFS">bKash / Nagad / MFS</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="pay-date">Payment Date</label>
-                <input
-                  id="pay-date"
-                  type="date"
-                  className="form-input"
-                  value={paymentDate}
-                  onChange={(e) => setPaymentDate(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="tx-note">Payment Description & Particulars</label>
-              <textarea
-                id="tx-note"
-                className="form-input textarea"
-                rows="2"
-                placeholder="Describe milestone particulars, cheque number, or transaction memo..."
-                value={transactionNote}
-                onChange={(e) => setTransactionNote(e.target.value)}
+            )}
+            {signatureMode === 'upload' && (
+              <ImageUpload
+                id="sig-upload-input"
+                label="signature"
+                src={signature}
+                fallbackSrc={signatureDataUrl}
+                stats={signatureStats}
+                busy={busy}
+                onPick={handleSignatureUpload}
+                onRemove={() => {
+                  setSignatureUrl('')
+                  setSignatureDataUrl('')
+                  setSignatureStats(null)
+                }}
               />
-            </div>
+            )}
+            {!signature && <p className="sub">Without an image, the receipt prints the name {signatoryName} in its place</p>}
+            {signature && signatureMode === 'seal' && <p className="sub">An image is attached and will be printed. Remove it under Image to print the name.</p>}
+          </fieldset>
 
-            {/* Real-time Post-Payment Balance Strip */}
-            <div className="post-payment-balance-strip">
-              <div className="balance-calc-item">
-                <span className="lbl">Contract:</span>
-                <strong>{formatCurrencyBDT(totalContractValue)}</strong>
-              </div>
-              <div className="balance-calc-item">
-                <span className="lbl">Previously Paid:</span>
-                <strong>{formatCurrencyBDT(previouslyReceived)}</strong>
-              </div>
-              <div className="balance-calc-item this-pay">
-                <span className="lbl">This Payment:</span>
-                <strong style={{ color: '#0d9488' }}>+{formatCurrencyBDT(amountNum)}</strong>
-              </div>
-              <div className="balance-calc-item remaining">
-                <span className="lbl">Remaining Balance:</span>
-                <strong style={{ color: balanceAfterThisPayment > 0 ? '#d97706' : '#059669' }}>
-                  {formatCurrencyBDT(balanceAfterThisPayment)}
-                </strong>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Signatory & Official Seal */}
-          <div className="form-section-block" style={{ marginTop: '1.25rem' }}>
-            <h3 className="panel-section-title">3. Signatory & Official Seal</h3>
-
-            <div className="form-row-2col">
-              <div className="form-group">
-                <label htmlFor="sign-name">Authorized Signatory Name</label>
-                <input
-                  id="sign-name"
-                  type="text"
-                  className="form-input"
-                  value={signatoryName}
-                  onChange={(e) => setSignatoryName(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="sign-role">Designation / Title</label>
-                <input
-                  id="sign-role"
-                  type="text"
-                  className="form-input"
-                  value={signatoryRole}
-                  onChange={(e) => setSignatoryRole(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Signature Mode Selector */}
-            <div className="signature-control-box">
-              <div className="signature-tabs-row">
-                <button
-                  type="button"
-                  className={`sig-tab-btn ${signatureMode === 'upload' ? 'active' : ''}`}
-                  onClick={() => setSignatureMode('upload')}
-                >
-                  Upload Image File
-                </button>
-                <button
-                  type="button"
-                  className={`sig-tab-btn ${signatureMode === 'draw' ? 'active' : ''}`}
-                  onClick={() => setSignatureMode('draw')}
-                >
-                  Draw on Canvas
-                </button>
-                <button
-                  type="button"
-                  className={`sig-tab-btn ${signatureMode === 'seal' ? 'active' : ''}`}
-                  onClick={() => setSignatureMode('seal')}
-                >
-                  Cryptographic Text Seal
-                </button>
-              </div>
-
-              {signatureMode === 'upload' && (
-                <div className="signature-upload-zone">
-                  <input
-                    type="file"
-                    id="sig-upload-input"
-                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                    onChange={handleSignatureUpload}
-                    style={{ display: 'none' }}
-                  />
-                  <label htmlFor="sig-upload-input" className="sig-upload-dropzone">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="17 8 12 3 7 8" />
-                      <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
-                    <span>
-                      {isOptimizing
-                        ? 'Optimizing image with Canvas downscaler...'
-                        : isUploading
-                        ? 'Uploading to Vercel Object Storage...'
-                        : signatureUrl
-                        ? 'Upload / Replace Authorized Signature Image'
-                        : 'Click to Upload Signature Image (PNG, JPG, WebP - Auto-optimized)'}
-                    </span>
-                  </label>
-
-                  {!signatureUrl && (
-                    <div className="sig-missing-warning">
-                      <span>⚠️ No signature image uploaded yet. Upload your signature image above or draw below before approving.</span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {signatureMode === 'draw' && (
-                <div className="signature-draw-zone">
-                  <canvas
-                    ref={canvasRef}
-                    className="signature-canvas"
-                    style={{ touchAction: 'none' }}
-                    onPointerDown={startDrawing}
-                    onPointerMove={draw}
-                    onPointerUp={stopDrawing}
-                    onPointerCancel={stopDrawing}
-                  />
-                  <div className="draw-actions">
-                    <button type="button" className="button button-sm button-secondary" onClick={clearCanvas}>
-                      Clear Signature
-                    </button>
-                    <span className="draw-hint">Sign above with your mouse or stylus</span>
-                  </div>
-                </div>
-              )}
-
-              {signatureMode === 'seal' && (
-                <div className="signature-seal-zone">
-                  <div className="seal-preview-box">
-                    <strong>{signatoryName}</strong>
-                    <span>Digitally Authorized & Registered · IoT-Berg Engineering</span>
-                    <code>SHA-256 Verified Seal Active</code>
-                  </div>
-                </div>
-              )}
-
-              {/* Signature Preview & Optimization Metrics */}
-              {(signatureUrl || signatureDataUrl) && signatureMode !== 'seal' && (
-                <div className="sig-attached-card">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                    <img
-                      src={signatureUrl || signatureDataUrl}
-                      alt="Active Signature"
-                      className="sig-attached-preview"
-                      onError={(e) => {
-                        if (signatureDataUrl && e.currentTarget.src !== signatureDataUrl) {
-                          e.currentTarget.src = signatureDataUrl
-                        }
-                      }}
-                    />
-                    <div>
-                      <span className="stat-pill-sm green" style={{ display: 'inline-block', marginBottom: '0.2rem' }}>
-                        ✓ Signature Attached
-                      </span>
-                      {signatureStats && (
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                          Optimized: {signatureStats.optimizedSize} KB (Saved {signatureStats.reduction}%)
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="sig-remove-btn"
-                    title="Remove uploaded signature"
-                    onClick={() => {
-                      setSignatureUrl('')
-                      setSignatureDataUrl('')
-                      setSignatureStats(null)
-                    }}
-                  >
-                    ✕
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="form-submit-row" style={{ marginTop: '1.5rem' }}>
-            <div className="edit-submit-buttons-row">
-              <button
-                type="submit"
-                className="button button-approve"
-                disabled={isSaving || isOptimizing || isUploading}
-                style={{ flex: 1, padding: '0.85rem 1.25rem', fontSize: '0.92rem' }}
-              >
-                {isOptimizing || isUploading ? (
-                  <>
-                    <span className="spinner-inline" />
-                    <span>{isOptimizing ? 'Optimizing Signature...' : 'Uploading Signature...'}</span>
-                  </>
-                ) : isSaving ? (
-                  <>
-                    <span className="spinner-inline" />
-                    <span>{isEditMode ? 'Approving Receipt...' : 'Issuing Payment Receipt...'}</span>
-                  </>
-                ) : (
-                  <>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                    <span>
-                      {isEditMode
-                        ? `Approve & Authorize Receipt (${formatCurrencyBDT(amountNum)})`
-                        : `Approve & Issue Receipt (${formatCurrencyBDT(amountNum)})`}
-                    </span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                className="button button-secondary"
-                disabled={isSaving || isOptimizing || isUploading}
-                onClick={(e) => handleSaveReceipt(e, 'pending_approval')}
-                style={{ padding: '0.85rem 1.15rem', fontSize: '0.86rem' }}
-              >
-                <span>💾 Save Draft / Keep in Edit Mode</span>
-              </button>
-            </div>
+          <div className="form-end">
+            <button type="submit" className="button button-primary button-lg" disabled={isSaving || Boolean(busy)}>
+              {busy || (isSaving ? 'Saving' : `Approve ${formatCurrencyBDT(amountNum)}`)}
+            </button>
+            <button
+              type="button"
+              className="button button-secondary button-lg"
+              disabled={isSaving || Boolean(busy)}
+              onClick={(e) => handleSaveReceipt(e, 'pending_approval')}
+            >
+              Save as draft
+            </button>
           </div>
         </form>
 
-        {/* Right: Live Interactive Receipt Card Preview */}
-        <aside className="receipt-live-preview-panel glass-panel">
-          <div className="preview-top-bar">
-            <span className="preview-tag">Live Layout Preview</span>
-            <span className={receiptStatus === 'verified' ? 'status-live-chip' : 'status-pending-chip'}>
-              {receiptStatus === 'verified' ? '✓ Verified Voucher' : '⏳ Pending Approval'}
-            </span>
-          </div>
-
-          <div className="mini-receipt-card">
-            <div className="mini-brand-row">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+        <aside aria-label="Receipt preview">
+          <div className="paper slip">
+            <div className="slip-head">
+              <div>
+                <p className="muted">Payment receipt</p>
+                <p className="ref">{number}</p>
+                <p>{formatDate(paymentDate)}</p>
+              </div>
+              {previewQr && <img src={previewQr} alt="QR code for the public page" width="72" height="72" />}
+            </div>
+            <div>
+              <p className="muted">Received from</p>
+              <p className="slip-client">{clientName || 'Client'}</p>
+            </div>
+            <div>
+              <p className="amount">{formatCurrencyBDT(amountNum)}</p>
+              <p className="muted">{amountWords}</p>
+            </div>
+            <dl className="facts">
+              <div><dt>For</dt><dd>{paymentHead || '-'}</dd></div>
+              <div><dt>Project</dt><dd>{projectName || '-'}</dd></div>
+              <div><dt>Work order</dt><dd className="ref">{selectedWo?.workOrderRef || selectedWoId || 'None'}</dd></div>
+              <div><dt>Paid by</dt><dd>{paymentMode}</dd></div>
+              <div><dt>Still due</dt><dd>{formatCurrencyBDT(balanceAfterThisPayment)}</dd></div>
+            </dl>
+            <div>
+              {signature && (
                 <img
-                  src="/icons/app-icon.png"
-                  alt="IoT-Berg Logo"
-                  width="32"
-                  height="32"
-                  style={{ borderRadius: '8px', border: '1px solid var(--stroke)', flexShrink: 0 }}
-                />
-                <div>
-                  <strong className="mini-brand-name">IoT-Berg</strong>
-                  <span className="mini-brand-sub" style={{ display: 'block' }}>
-                    Official Money Receipt · {existingReceiptNumber || editId || 'Draft'}
-                  </span>
-                </div>
-              </div>
-              <div className="mini-qr-box">
-                {previewQr && <img src={previewQr} alt="QR" className="mini-qr-img" />}
-              </div>
-            </div>
-
-            <div className="mini-amount-box">
-              <span className="mini-lbl">{paymentHead}</span>
-              <div className="mini-val">{formatCurrencyBDT(amountNum)}</div>
-              <div className="mini-words">{amountWords}</div>
-            </div>
-
-            <div className="mini-info-strip">
-              <div className="mini-info-line">
-                <span>Payer:</span>
-                <strong>{clientName || 'Client Company'}</strong>
-              </div>
-              <div className="mini-info-line">
-                <span>Order Ref:</span>
-                <code style={{ color: 'var(--brand-strong)', fontWeight: 700 }}>
-                  {selectedWo?.workOrderRef || selectedWoId || 'Standalone'}
-                </code>
-              </div>
-              <div className="mini-info-line">
-                <span>Project:</span>
-                <strong>{projectName || 'Engineering Services'}</strong>
-              </div>
-              <div className="mini-info-line">
-                <span>Payment Mode:</span>
-                <strong>{paymentMode}</strong>
-              </div>
-              <div className="mini-info-line">
-                <span>Remaining Due:</span>
-                <strong style={{ color: balanceAfterThisPayment > 0 ? '#d97706' : '#059669' }}>
-                  {formatCurrencyBDT(balanceAfterThisPayment)}
-                </strong>
-              </div>
-            </div>
-
-            <div className="mini-sign-block">
-              {signatureUrl || signatureDataUrl ? (
-                <img
-                  src={signatureUrl || signatureDataUrl}
+                  className="signature"
+                  src={signature}
                   alt="Signature"
-                  className="mini-sign-img"
                   onError={(e) => {
-                    if (signatureDataUrl && e.currentTarget.src !== signatureDataUrl) {
-                      e.currentTarget.src = signatureDataUrl
-                    }
+                    if (signatureDataUrl && e.currentTarget.src !== signatureDataUrl) e.currentTarget.src = signatureDataUrl
                   }}
                 />
-              ) : receiptStatus === 'pending_approval' ? (
-                <div className="mini-sign-text" style={{ color: '#d97706' }}>
-                  ⏳ Pending Signature Upload
-                </div>
-              ) : (
-                <div className="mini-sign-text">{signatoryName} (Signed)</div>
               )}
-              <div className="mini-sign-name">{signatoryName}</div>
-              <div className="mini-sign-role">{signatoryRole}</div>
+              <p>{signatoryName}</p>
+              <p className="muted">{signatoryRole}</p>
             </div>
-          </div>
-
-          <div className="preview-tip-box">
-            <p>
-              💡 This payment will be logged under <strong>{selectedWoId || 'Client Account'}</strong>. The money receipt receives an authentic SHA-256 seal, QR verification page, and instant PDF download powered by <code>pdf-lagbe</code>.
-            </p>
+            <Status value={receiptStatus} />
           </div>
         </aside>
       </div>
-    </div>
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { Field } from '../../components/admin/ui'
 
 export function LoginPage() {
   const { login, isAuthenticated, currentUser } = useAuth()
@@ -14,145 +15,71 @@ export function LoginPage() {
 
   const from = location.state?.from?.pathname || '/admin'
 
-  if (isAuthenticated) {
-    return (
-      <div className="page admin-login-page">
-        <div className="login-card glass-panel text-center">
-          <div className="user-logged-avatar">
-            <img
-              src={currentUser.avatar || '/team/rezaul-karim-avatar.png'}
-              alt={currentUser.name}
-              className="avatar-img-circle"
-            />
-          </div>
-          <h2 className="login-title">Already Signed In</h2>
-          <p className="login-sub">
-            Signed in as <strong>{currentUser.name}</strong> ({currentUser.designation})
-          </p>
-          <div style={{ marginTop: '1.5rem', display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-            <Link to="/admin" className="button button-primary">
-              Go to Admin Panel
-            </Link>
-            <Link to="/" className="button button-secondary">
-              Website Home
-            </Link>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError(null)
     setLoading(true)
-
     try {
       await login(identifier, password)
       navigate(from, { replace: true })
     } catch (err) {
-      setError(err.message || 'Authentication failed. Please verify credentials.')
+      setError(err.message || 'Sign in did not work. Check your email and password.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="page admin-login-page standalone-login-page">
-      <div className="login-shell">
-        <div className="login-back-wrap">
-          <Link to="/" className="login-back-link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-            <span>Back to IoT-Berg</span>
-          </Link>
-        </div>
+    <main className="site-ui login">
+      <div className="login-card">
+        <Link className="wordmark" to="/">
+          <img src="/icons/icon-192.png" alt="" width="32" height="32" />
+          <span>IoT-Berg</span>
+        </Link>
 
-        <div className="login-card glass-panel">
-          <div className="login-header">
-            <div className="login-logo-row">
-              <img
-                src="/icons/app-icon.png"
-                alt="IoT-Berg Logo"
-                className="login-brand-icon"
-                width="36"
-                height="36"
-              />
-              <span className="login-badge-pill">Admin Workspace</span>
+        {isAuthenticated ? (
+          <>
+            <div>
+              <h1>You are signed in</h1>
+              <p>As {currentUser.name}</p>
             </div>
-            <h1 className="login-title">IoT-Berg Operations</h1>
-            <p className="login-sub">
-              Sign in to manage client work orders, advance cash payments, and verifiable receipts.
-            </p>
-          </div>
-
-          {error && <div className="login-error-banner">{error}</div>}
-
-          <form onSubmit={handleSubmit} className="login-form">
-            <div className="form-group">
-              <label htmlFor="identifier">Email Address or Username</label>
-              <input
+            <Link to="/admin" className="button button-primary">Open the dashboard</Link>
+          </>
+        ) : (
+          <>
+            <div>
+              <h1>Staff sign in</h1>
+              <p>Work orders, receipts and employee letters</p>
+            </div>
+            {error && <p className="notice is-bad" role="alert">{error}</p>}
+            <form onSubmit={handleSubmit} className="login-form">
+              <Field
                 id="identifier"
+                label="Email or username"
                 type="text"
-                className="form-input"
+                autoComplete="username"
+                autoCapitalize="none"
+                required
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="Enter email or username"
-                required
-                autoComplete="username"
               />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="password">Security Password</label>
-              <input
+              <Field
                 id="password"
+                label="Password"
                 type="password"
-                className="form-input"
+                autoComplete="current-password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                autoComplete="current-password"
               />
-            </div>
-
-            <button type="submit" className="button button-primary button-full" disabled={loading}>
-              {loading ? (
-                <>
-                  <span className="spinner-inline" />
-                  <span>Signing In...</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign In to Admin Panel</span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M5 12h14" />
-                    <path d="M12 5l7 7-7 7" />
-                  </svg>
-                </>
-              )}
-            </button>
-          </form>
-
-          <div
-            className="login-secure-footer"
-            style={{
-              marginTop: '1.25rem',
-              paddingTop: '0.85rem',
-              borderTop: '1px solid var(--stroke)',
-              textAlign: 'center',
-              fontSize: '0.72rem',
-              color: 'var(--muted)',
-            }}
-          >
-            🔒 Authorized Personnel Only · Secure Session Managed
-          </div>
-        </div>
+              <button type="submit" className="button button-primary" disabled={loading}>
+                {loading ? 'Signing in' : 'Sign in'}
+              </button>
+            </form>
+          </>
+        )}
+        <Link className="text-link" to="/">Back to the website</Link>
       </div>
-    </div>
+    </main>
   )
 }
-

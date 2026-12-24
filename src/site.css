@@ -1,5 +1,5 @@
-/* Public site. Everything here is scoped to .site-ui, so the admin portal keeps
-   its own look from styles.css.
+/* Tokens and shared parts for every page, scoped to .site-ui, then the public
+   pages. The staff console adds its own parts in admin.css.
 
    The idea comes from the logo: an iceberg at the waterline. Pages are pale and
    cold, one deep blue marks what you can act on, and the waterline appears where
@@ -467,7 +467,7 @@
 
 @media (max-width: 960px) {
   .top-toggle { display: grid; }
-  .top-menu { display: none; position: absolute; inset: 100% 0 auto; padding: 8px 24px 24px; flex-direction: column; align-items: stretch; background: var(--bg); border-bottom: 1px solid var(--stroke); }
+  .top-menu { display: none; position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - 64px); overflow-y: auto; padding: 8px 24px 24px; flex-direction: column; align-items: stretch; background: var(--bg); border-bottom: 1px solid var(--stroke); }
   .top-menu.is-open { display: flex; }
   .top-nav { flex-direction: column; align-items: stretch; }
   .top-nav a { height: 44px; font-size: 16px; }
@@ -484,6 +484,8 @@
   .case .shot { height: 360px; }
   .docs { gap: 40px; }
   .docs-side, .receipt-side { position: static; }
+  .compare-row { grid-template-columns: 96px repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .compare-open .button { width: 100%; padding-inline: 8px; }
   .tool-notes, .case-points { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .case-points { gap: 8px; }
 }
@@ -520,6 +522,16 @@
   .page-head .facts > div { display: grid; gap: 16px; }
   .facts > div { grid-template-columns: 112px minmax(0, 1fr); }
   .docs-title { flex-direction: column; }
+
+  /* Request fields: name, type and default on one line, the description below. */
+  .site-ui .params-table, .params-table tbody { display: block; min-width: 0; }
+  .params-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .params-table tr { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 12px; border-bottom: 1px solid var(--stroke); }
+  .site-ui .params-table td { padding: 0; border: 0; }
+  .site-ui .params-table td::before { color: var(--muted); }
+  .params-table td:nth-child(1), .params-table td:nth-child(5) { flex-basis: 100%; }
+  .params-table td:nth-child(3)::before { content: 'Required: '; }
+  .params-table td:nth-child(4)::before { content: 'Default: '; }
   .page-tool .pp-card { padding: 16px; }
   .paper { gap: 24px; padding: 24px 16px; }
   .paper .paper-head { flex-wrap: wrap; }
@@ -528,7 +540,22 @@
   .verdict h1 { font-size: 26px; line-height: 32px; }
 }
 
+/* Fingers need more room than a mouse. */
+@media (pointer: coarse) {
+  .foot-col { gap: 0; }
+  .foot-col a { padding-block: 8px; }
+  .site-ui .text-link { min-height: 40px; }
+  .site-ui .button-sm { min-height: 40px; }
+  .links { row-gap: 0; }
+  .docs-side nav button { height: 44px; }
+  .snippet-bar button { height: 40px; }
+  .site-ui .toolbar-btn { height: 36px; min-width: 36px; }
+  .site-ui :is(.preview-toggle-btn, .toggle-advanced-btn, .pill-checkbox, .file-remove-btn, .fs-view-btn) { min-height: 40px; }
+  .site-ui :is(.select-input, .text-input, .filename-input, .field-inline-select select) { height: 44px; font-size: 16px; }
+}
+
 @media (max-width: 480px) {
+  .hero-text .actions .button { width: 100%; }
   .hero { --sheet: 100%; }
   .sheet { padding: 24px 20px 0; }
   .sheet-source { padding: 16px 20px; }
