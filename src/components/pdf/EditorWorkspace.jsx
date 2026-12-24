@@ -15,18 +15,18 @@ const fullscreenViews = [
 
 const icons = {
   open: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
     </svg>
   ),
   preview: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
   ),
   fullscreen: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <polyline points="15 3 21 3 21 9" />
       <polyline points="9 21 3 21 3 15" />
       <line x1="21" y1="3" x2="14" y2="10" />
@@ -142,7 +142,7 @@ export function EditorWorkspace({
               title={`Load a file from your device (${fileAccept.split(',').join(', ')})`}
             >
               {icons.open}
-              <span>Open File</span>
+              <span>Open file</span>
             </button>
             <button
               type="button"
@@ -152,7 +152,7 @@ export function EditorWorkspace({
               title="Toggle the side-by-side preview"
             >
               {icons.preview}
-              <span>{showPreview ? 'Hide Preview' : 'Show Preview'}</span>
+              <span>{showPreview ? 'Hide preview' : 'Show preview'}</span>
             </button>
             <button
               type="button"
@@ -180,10 +180,9 @@ export function EditorWorkspace({
 
       {fullscreen &&
         createPortal(
-          <div className="fullscreen-overlay" role="dialog" aria-modal="true" aria-label={fullscreenTitle}>
+          <div className="fullscreen-overlay site-ui" role="dialog" aria-modal="true" aria-label={fullscreenTitle}>
             <div className="fullscreen-header">
               <div className="fs-title-wrap">
-                <span className="brand-dot" />
                 <span>{fullscreenTitle}</span>
               </div>
 
@@ -214,7 +213,7 @@ export function EditorWorkspace({
                 )}
                 <button type="submit" form={formId} className="button button-primary button-sm" disabled={status?.loading}>
                   {status?.loading && <span className="spinner-white" />}
-                  <span>{status?.loading ? 'Generating…' : 'Generate PDF'}</span>
+                  <span>{status?.loading ? 'Making the PDF…' : 'Download PDF'}</span>
                 </button>
                 <button type="button" className="button button-secondary button-sm" onClick={() => setFullscreen(false)}>
                   Exit (Esc)

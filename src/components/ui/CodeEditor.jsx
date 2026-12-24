@@ -6,7 +6,7 @@ function buildTheme(EditorView) {
   return EditorView.theme({
     '&': {
       fontSize: '13.5px',
-      fontFamily: '"Fira Code", "Cascadia Code", "JetBrains Mono", Menlo, monospace',
+      fontFamily: '"IBM Plex Mono", "Fira Code", "Cascadia Code", "JetBrains Mono", Menlo, monospace',
     },
     '.cm-scroller': {
       overflow: 'auto',
@@ -14,27 +14,27 @@ function buildTheme(EditorView) {
     },
     '.cm-content': {
       padding: '12px 0',
-      caretColor: '#4f86f7',
+      caretColor: '#37c3e0',
       // Explicit light base color: the editor surface is dark, but the page
       // root sets a dark text color that would otherwise be inherited here,
       // making any un-highlighted token unreadable.
       color: '#cdd9ec',
     },
     '.cm-editor': {
-      backgroundColor: '#0b101a',
+      backgroundColor: '#071a27',
     },
     '&.cm-focused': {
       outline: 'none',
     },
     '&.cm-focused .cm-cursor': {
-      borderLeftColor: '#4f86f7',
+      borderLeftColor: '#37c3e0',
     },
     '&.cm-focused .cm-selectionBackground': {
-      backgroundColor: 'rgba(79,134,247,0.2)',
+      backgroundColor: 'rgba(55,195,224,0.2)',
     },
     '.cm-gutters': {
-      backgroundColor: '#080d16',
-      color: 'rgba(255,255,255,0.22)',
+      backgroundColor: '#061521',
+      color: 'rgba(255,255,255,0.42)',
       border: 'none',
       borderRight: '1px solid rgba(255,255,255,0.06)',
       paddingRight: '8px',
@@ -44,15 +44,15 @@ function buildTheme(EditorView) {
       padding: '0 8px 0 12px',
     },
     '.cm-activeLine': {
-      backgroundColor: 'rgba(79,134,247,0.05)',
+      backgroundColor: 'rgba(55,195,224,0.05)',
     },
     '.cm-activeLineGutter': {
-      backgroundColor: 'rgba(79,134,247,0.08)',
+      backgroundColor: 'rgba(55,195,224,0.08)',
       color: 'rgba(255,255,255,0.55)',
     },
     '.cm-matchingBracket': {
-      backgroundColor: 'rgba(79,134,247,0.25)',
-      outline: '1px solid rgba(79,134,247,0.5)',
+      backgroundColor: 'rgba(55,195,224,0.25)',
+      outline: '1px solid rgba(55,195,224,0.5)',
     },
     '.cm-line': {
       padding: '0 16px',
@@ -91,8 +91,8 @@ async function loadModules(language) {
     { tag: tags.documentMeta, color: '#6fb3ff', fontStyle: 'italic' },
     { tag: tags.character, color: '#f9c74f' },
     { tag: tags.content, color: '#e2e8f0' },
-    { tag: tags.meta, color: '#b392f0' },
-    { tag: tags.keyword, color: '#b392f0' },
+    { tag: tags.meta, color: '#8fd6e6' },
+    { tag: tags.keyword, color: '#8fd6e6' },
     { tag: tags.number, color: '#f9c74f' },
     // Embedded CSS / JS inside <style> and <script>
     { tag: tags.propertyName, color: '#9ecbff' },
@@ -126,11 +126,11 @@ async function loadModules(language) {
     { tag: tags.monospace, color: '#f9c74f', fontFamily: '"Fira Code", monospace' },
     { tag: tags.comment, color: '#6a737d', fontStyle: 'italic' },
     { tag: tags.quote, color: '#7ee787', fontStyle: 'italic' },
-    { tag: tags.list, color: '#4f86f7' },
+    { tag: tags.list, color: '#37c3e0' },
     { tag: tags.content, color: '#e2e8f0' },
-    { tag: tags.processingInstruction, color: '#b392f0' },
+    { tag: tags.processingInstruction, color: '#8fd6e6' },
     { tag: tags.atom, color: '#f9c74f' },
-    { tag: tags.meta, color: '#b392f0' },
+    { tag: tags.meta, color: '#8fd6e6' },
   ])
 
   let langExtension

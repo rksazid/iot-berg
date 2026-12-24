@@ -1,223 +1,70 @@
+// The same invoice stands in the home page hero, so opening the studio
+// continues the example people have just seen.
 export const starterTemplate = `<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <title>Invoice 2187</title>
     <style>
-      * { box-sizing: border-box; margin: 0; padding: 0; }
+      * { box-sizing: border-box; margin: 0; }
       body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        color: #0f172a;
-        background: #ffffff;
         padding: 48px;
-        line-height: 1.5;
-        font-size: 14px;
+        color: #0e1c27;
+        font: 14px/1.5 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
       }
-      .header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        padding-bottom: 24px;
-        border-bottom: 1px solid #e2e8f0;
-        margin-bottom: 32px;
-      }
-      .brand-title {
-        font-size: 24px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: #0f172a;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .brand-badge {
-        display: inline-block;
-        padding: 4px 10px;
-        background: #eef2ff;
-        color: #4f46e5;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-      }
-      .doc-meta {
-        text-align: right;
-        color: #64748b;
-        font-size: 12px;
-        line-height: 1.6;
-      }
-      .doc-meta strong {
-        color: #0f172a;
-        font-size: 14px;
-        display: block;
-      }
-      .hero-banner {
-        background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
-        color: #ffffff;
-        border-radius: 12px;
-        padding: 24px 28px;
-        margin-bottom: 28px;
-      }
-      .hero-banner h1 {
-        font-size: 20px;
-        font-weight: 700;
-        margin-bottom: 6px;
-      }
-      .hero-banner p {
-        font-size: 13px;
-        opacity: 0.9;
-      }
-      .metrics-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-        margin-bottom: 28px;
-      }
-      .metric-box {
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 16px;
-        background: #f8fafc;
-      }
-      .metric-label {
-        font-size: 11px;
-        font-weight: 600;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 4px;
-      }
-      .metric-value {
-        font-size: 20px;
-        font-weight: 700;
-        color: #0f172a;
-      }
-      .table-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        overflow: hidden;
-        margin-bottom: 28px;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-      }
-      th {
-        background: #f1f5f9;
-        color: #475569;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        padding: 12px 16px;
-      }
-      td {
-        padding: 12px 16px;
-        border-top: 1px solid #f1f5f9;
-        font-size: 13px;
-      }
-      .badge-success {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 4px;
-        background: #dcfce7;
-        color: #15803d;
-        font-size: 11px;
-        font-weight: 600;
-      }
-      .footer-note {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-top: 20px;
-        border-top: 1px solid #e2e8f0;
-        color: #94a3b8;
-        font-size: 11px;
-      }
+      header { display: flex; justify-content: space-between; margin-bottom: 48px; }
+      h1 { font-size: 28px; font-weight: 500; line-height: 1.2; }
+      .muted { color: #5b6b77; }
+      .right { text-align: right; }
+      .to { margin-bottom: 40px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 12px 0; border-bottom: 1px solid #dfe6ea; text-align: left; }
+      th { color: #5b6b77; font-weight: 400; }
+      td + td, th + th { text-align: right; font-variant-numeric: tabular-nums; }
+      tfoot td { border-bottom: 0; padding-top: 20px; font-size: 18px; font-weight: 500; }
+      .note { margin-top: 48px; }
     </style>
   </head>
   <body>
-    <div class="header">
+    <header>
       <div>
-        <div class="brand-title">
-          <span>IoT-Berg</span>
-          <span class="brand-badge">Automated Report</span>
-        </div>
-        <p style="color: #64748b; font-size: 13px; margin-top: 4px;">Enterprise Document Generation Pipeline</p>
+        <h1>Invoice 2187</h1>
+        <p class="muted">Issued 6 October 2026</p>
       </div>
-      <div class="doc-meta">
-        <strong>DOC-2026-9481</strong>
-        <div>Date: October 6, 2026</div>
-        <div>Status: Approved & Verified</div>
+      <div class="right">
+        <p>Rupsha Paper House</p>
+        <p class="muted">Khulna, Bangladesh</p>
       </div>
-    </div>
+    </header>
 
-    <div class="hero-banner">
-      <h1>Production Verification Summary</h1>
-      <p>Automated PDF document rendered via IoT-Berg serverless rendering engine.</p>
-    </div>
+    <p class="muted">Billed to</p>
+    <p class="to">Shapla Primary School</p>
 
-    <div class="metrics-grid">
-      <div class="metric-box">
-        <div class="metric-label">Execution Latency</div>
-        <div class="metric-value">284 ms</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label">Pipeline Reliability</div>
-        <div class="metric-value">99.99%</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label">Security Sandbox</div>
-        <div class="metric-value">Isolated</div>
-      </div>
-    </div>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Qty</th><th>BDT</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A4 paper, ream</td><td>40</td><td>18,000</td></tr>
+        <tr><td>Exam booklet, 16 pages</td><td>600</td><td>21,000</td></tr>
+        <tr><td>Attendance register</td><td>30</td><td>4,500</td></tr>
+        <tr><td>Toner cartridge</td><td>6</td><td>25,200</td></tr>
+        <tr><td>Delivery</td><td>1</td><td>1,500</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td>Total</td><td></td><td>70,200</td></tr>
+      </tfoot>
+    </table>
 
-    <div class="table-card">
-      <table>
-        <thead>
-          <tr>
-            <th>Module Name</th>
-            <th>Specification</th>
-            <th>Performance</th>
-            <th>Validation</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>HTML-to-PDF Core</strong></td>
-            <td>Puppeteer Chromium v130</td>
-            <td>1.2s render</td>
-            <td><span class="badge-success">Passing</span></td>
-          </tr>
-          <tr>
-            <td><strong>CSS Grid & Flexbox</strong></td>
-            <td>CSS Print Media standard</td>
-            <td>Pixel Perfect</td>
-            <td><span class="badge-success">Passing</span></td>
-          </tr>
-          <tr>
-            <td><strong>Dynamic Font Injection</strong></td>
-            <td>Woff2 / OpenType embed</td>
-            <td>Instant</td>
-            <td><span class="badge-success">Passing</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="footer-note">
-      <span>Generated securely with IoT-Berg API Infrastructure</span>
-      <span>Confidential · Enterprise Document Engine</span>
-    </div>
+    <p class="note muted">Please pay by 20 October 2026. Quote the invoice number with your transfer.</p>
   </body>
 </html>`
 
-export const headerTemplateExample = `<div style="width:100%;font-size:9px;padding:0 24px;color:#94a3b8;font-family:sans-serif;display:flex;justify-content:space-between;">
-  <span>IoT-Berg Document Pipeline</span>
+export const headerTemplateExample = `<div style="width:100%;font-size:9px;padding:0 24px;color:#5b6b77;font-family:sans-serif;display:flex;justify-content:space-between;">
+  <span>Invoice 2187</span>
   <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
 </div>`
 
-export const footerTemplateExample = `<div style="width:100%;font-size:9px;padding:0 24px;color:#94a3b8;font-family:sans-serif;text-align:center;">
-  Confidential · Generated by IoT-Berg Cloud API
+export const footerTemplateExample = `<div style="width:100%;font-size:9px;padding:0 24px;color:#5b6b77;font-family:sans-serif;text-align:center;">
+  Rupsha Paper House, Khulna
 </div>`

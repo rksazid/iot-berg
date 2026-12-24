@@ -23,7 +23,7 @@ VITE_PDF_API_SECONDARY_URL=https://pdf-lagbe.vercel.app
 
 Behavior:
 
-- `Auto select` tries the primary endpoint first and falls back to the secondary endpoint when the request cannot be completed.
+- `Automatic` tries the primary endpoint first and falls back to the secondary endpoint when the request cannot be completed.
 - You can also manually choose a specific endpoint from the service page UI.
 
 ## Passport Photo Studio

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Icon } from '../components/ui/Icon'
+
+const TEAM_LEAD_URL = 'https://rksazid.github.io/'
 
 const navigationLinks = [
   { to: '/', label: 'Overview' },
@@ -7,6 +10,59 @@ const navigationLinks = [
   { to: '/convert', label: 'Document Studio' },
   { to: '/passport-photo', label: 'Passport Photo' },
 ]
+
+const footerColumns = [
+  {
+    title: 'Projects',
+    links: [
+      { href: 'https://dakhil-2012-khulna-alia.vercel.app/', label: 'Dakhil 2012' },
+      { href: 'https://easy-check-in-app.vercel.app/', label: 'Easy Check-In' },
+      { href: 'https://quranwordbyword.onrender.com/', label: 'Quran Word by Word' },
+      { href: 'https://newagekidsschool.com/', label: 'New Age Kids School' },
+      { href: 'https://github.com/rksazid/pdf-lagbe', label: 'pdf-lagbe on GitHub' },
+      { to: '/projects?tab=api', label: 'pdf-lagbe API' },
+    ],
+  },
+  {
+    title: 'Tools',
+    links: [
+      { to: '/convert', label: 'Document Studio' },
+      { to: '/convert/html', label: 'HTML to PDF' },
+      { to: '/convert/markdown', label: 'Markdown to PDF' },
+      { to: '/convert/docx', label: 'Word to PDF' },
+      { to: '/passport-photo', label: 'Passport photo' },
+      { to: '/#architecture', label: 'How files are handled' },
+    ],
+  },
+  {
+    title: 'Clients and staff',
+    links: [
+      { to: '/verify', label: 'Verify a receipt' },
+      { to: '/admin', label: 'Admin portal' },
+      { to: '/admin/work-orders', label: 'Work orders' },
+      { to: '/admin/receipts', label: 'Payment receipts' },
+    ],
+  },
+  {
+    title: 'Team lead',
+    links: [
+      { href: TEAM_LEAD_URL, label: 'MD. Rezaul Karim' },
+      { href: 'https://github.com/rksazid', label: 'GitHub' },
+      { href: 'https://www.linkedin.com/in/rksazid/', label: 'LinkedIn' },
+      { href: 'mailto:rksazid@gmail.com', label: 'Email' },
+    ],
+  },
+]
+
+function FooterLink({ link }) {
+  if (link.to) return <Link to={link.to}>{link.label}</Link>
+  const external = link.href.startsWith('http')
+  return (
+    <a href={link.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      {link.label}
+    </a>
+  )
+}
 
 export function SiteLayout() {
   const location = useLocation()
@@ -16,204 +72,78 @@ export function SiteLayout() {
     setMenuOpen(false)
   }, [location.pathname])
 
+  // React Router does not scroll to hash targets on its own.
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [location.hash, location.pathname])
+
+  const closeMenu = () => setMenuOpen(false)
+
   return (
-    <div className="site-shell">
-      <div className="ambient ambient-left" />
-      <div className="ambient ambient-right" />
-      <div className="grid-overlay" />
-
-      <header className="site-header-wrap">
-        <div className="site-header glass-panel">
-          <NavLink className="brand" to="/" aria-label="IoT-Berg Home">
-            <div className="brand-mark">
-              <img
-                src="/icons/app-icon.png"
-                alt="IoT-Berg Icon"
-                className="brand-logo-img"
-                width="38"
-                height="38"
-              />
-            </div>
-            <div className="brand-copy">
-              <span className="brand-name">
-                <span className="brand-highlight">IoT</span>-BERG
-              </span>
-              <span className="brand-badge-text">Web · Mobile · Cloud · APIs</span>
-            </div>
-          </NavLink>
-
-          <div className="header-status-indicator" title="Multi-region cloud clusters online">
-            <span className="status-ping" />
-            <span className="status-label">Cloud Engines Active</span>
-          </div>
+    <div className="site-shell site-ui">
+      <header className="top">
+        <div className="wrap top-row">
+          <Link className="wordmark" to="/" aria-label="IoT-Berg home">
+            <img src="/icons/icon-192.png" alt="" width="32" height="32" />
+            <span>IoT-Berg</span>
+          </Link>
 
           <button
-            className={`menu-toggle ${menuOpen ? 'menu-toggle-open' : ''}`}
+            className="top-toggle"
             type="button"
-            aria-label="Toggle navigation"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
+            aria-controls="site-menu"
             onClick={() => setMenuOpen((current) => !current)}
           >
-            <span />
-            <span />
+            <Icon name={menuOpen ? 'close' : 'menu'} size={20} />
           </button>
 
-          <div className={`site-header-actions ${menuOpen ? 'site-header-actions-open' : ''}`}>
-            <nav className={`site-nav ${menuOpen ? 'site-nav-open' : ''}`}>
+          <div id="site-menu" className={`top-menu${menuOpen ? ' is-open' : ''}`}>
+            <nav className="top-nav" aria-label="Main">
               {navigationLinks.map((link) => (
-                <NavLink
-                  key={link.to}
-                  end={link.to === '/'}
-                  className={({ isActive }) =>
-                    `nav-link${isActive ? ' nav-link-active' : ''}`
-                  }
-                  to={link.to}
-                  onClick={() => setMenuOpen(false)}
-                >
+                <NavLink key={link.to} end={link.to === '/'} to={link.to} onClick={closeMenu}>
                   {link.label}
                 </NavLink>
               ))}
-              <a
-                href="https://rksazid.github.io/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="nav-link nav-link-external"
-                title="MD. Rezaul Karim - Project Manager & Team Lead Portfolio"
-                onClick={() => setMenuOpen(false)}
-              >
-                <span>Team Lead</span>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                  <polyline points="15 3 21 3 21 9" />
-                  <line x1="10" y1="14" x2="21" y2="3" />
-                </svg>
+              <a href={TEAM_LEAD_URL} target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+                Team lead
+                <Icon name="arrowUpRight" />
               </a>
             </nav>
-            <NavLink
-              className="button button-primary header-cta"
-              to="/convert"
-              onClick={() => setMenuOpen(false)}
-            >
-              <span>Launch Studio</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12h14" />
-                <path d="M12 5l7 7-7 7" />
-              </svg>
-            </NavLink>
+            <Link className="button button-primary button-sm" to="/convert" onClick={closeMenu}>
+              Open studio
+            </Link>
           </div>
         </div>
       </header>
-
-      {menuOpen && (
-        <div
-          className="mobile-nav-backdrop"
-          onClick={() => setMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
 
       <main className="site-main">
         <Outlet />
       </main>
 
-      <footer className="site-footer-wrap">
-        <div className="site-footer glass-panel">
-          <div className="footer-top">
-            <div className="footer-brand">
-              <NavLink className="footer-brand-badge" to="/" aria-label="IoT-Berg Home">
-                <img
-                  src="/brand/iotberg-logo-horizontal.png"
-                  alt="IoT-Berg - Web, Mobile, API, Cloud, IoT"
-                  className="footer-brand-logo"
-                  width="180"
-                  height="60"
-                />
-              </NavLink>
-              <p className="footer-copy">
-                High-performance software solutions, automated document conversion pipelines, and resilient cloud architectures engineered for growing software platforms.
-              </p>
-              <div className="footer-status-pill">
-                <span className="status-ping" />
-                <span>All engines operational · 99.9% SLA</span>
-              </div>
+      <footer className="foot">
+        <div className="wrap">
+          <div className="foot-top">
+            <div className="foot-brand">
+              <img
+                src="/brand/iotberg-logo-horizontal.png"
+                alt="IoT-Berg: web, mobile, API, cloud, IoT"
+                width="180"
+                height="60"
+              />
+              <p>Web apps for schools, communities and businesses, and a free PDF converter</p>
             </div>
-
-            <div className="footer-links-group">
-              <div className="footer-col">
-                <h4>Featured Projects & APIs</h4>
-                <a href="https://dakhil-2012-khulna-alia.vercel.app/" target="_blank" rel="noopener noreferrer">Dakhil 2012 Portal</a>
-                <a href="https://easy-check-in-app.vercel.app/" target="_blank" rel="noopener noreferrer">Easy Check-In PWA</a>
-                <NavLink to="/projects?tab=api">pdf-lagbe API Docs</NavLink>
-                <a href="https://github.com/rksazid/pdf-lagbe" target="_blank" rel="noopener noreferrer">pdf-lagbe GitHub</a>
-                <a href="https://quranwordbyword.onrender.com/" target="_blank" rel="noopener noreferrer">Quran Word by Word PWA</a>
-                <a href="https://newagekidsschool.com/" target="_blank" rel="noopener noreferrer">New Age Kids School</a>
-              </div>
-
-              <div className="footer-col">
-                <h4>Conversion Engines</h4>
-                <NavLink to="/convert/html">HTML to PDF Engine</NavLink>
-                <NavLink to="/convert/markdown">Markdown to PDF Engine</NavLink>
-                <NavLink to="/convert/docx">Word (.docx) to PDF Engine</NavLink>
-                <NavLink to="/convert">Unified Studio</NavLink>
-                <NavLink to="/passport-photo">Passport Photo Studio</NavLink>
-              </div>
-
-              <div className="footer-col">
-                <h4>Operations & Portal</h4>
-                <NavLink to="/admin">Admin Portal</NavLink>
-                <NavLink to="/admin/work-orders">Work Orders</NavLink>
-                <NavLink to="/admin/receipts">Payment Receipts</NavLink>
-                <NavLink to="/verify">Verify Receipt</NavLink>
-              </div>
-
-              <div className="footer-col">
-                <h4>Architecture</h4>
-                <NavLink to="/#architecture">Multi-Cloud Failover</NavLink>
-                <NavLink to="/#architecture">Ephemeral Sandbox</NavLink>
-                <NavLink to="/projects?tab=api">REST API Reference</NavLink>
-              </div>
-
-              <div className="footer-col">
-                <h4>Leadership & Team</h4>
-                <a
-                  href="https://rksazid.github.io/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-lead-link"
-                >
-                  <strong>MD. Rezaul Karim</strong>
-                  <span className="footer-subtext">PM & Team Lead Portfolio ↗</span>
-                </a>
-                <a href="https://github.com/rksazid" target="_blank" rel="noopener noreferrer">
-                  GitHub (@rksazid)
-                </a>
-                <a href="https://www.linkedin.com/in/rksazid/" target="_blank" rel="noopener noreferrer">
-                  LinkedIn Profile
-                </a>
-                <a href="mailto:rksazid@gmail.com">
-                  Contact Team Lead
-                </a>
-              </div>
-            </div>
+            {footerColumns.map((column) => (
+              <nav className="foot-col" key={column.title} aria-label={column.title}>
+                <h2>{column.title}</h2>
+                {column.links.map((link) => (
+                  <FooterLink key={link.label} link={link} />
+                ))}
+              </nav>
+            ))}
           </div>
-
-          <div className="footer-bottom">
-            <p>
-              © {new Date().getFullYear()} IoT-Berg · Technical Leadership & Project Management by{' '}
-              <a
-                href="https://rksazid.github.io/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-lead-inline"
-              >
-                MD. Rezaul Karim (rksazid)
-              </a>
-            </p>
-            <div className="footer-legal-badges">
-              <span className="legal-badge">Zero Data Persistence</span>
-              <span className="legal-badge">TLS Encrypted</span>
-            </div>
-          </div>
+          <p className="foot-legal">© {new Date().getFullYear()} IoT-Berg</p>
         </div>
       </footer>
     </div>
