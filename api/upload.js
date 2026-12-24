@@ -1,75 +1,38 @@
 import { put } from '@vercel/blob'
+import { requireRole } from './_auth.js'
 
-export const config = {
-  api: {
-    bodyParser: {
-      sizeLimit: '10mb',
-    },
-  },
-}
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
+const MAX_BYTES = 3 * 1024 * 1024
 
+/** Stores a signature or partner logo. Staff only. */
 export default async function handler(req, res) {
-  // Set CORS headers
-  res.setHeader('Access-Control-Allow-Credentials', 'true')
-  res.setHeader('Access-Control-Allow-Origin', '*')
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT')
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization',
-  )
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  if (!requireRole(req, res, ['admin', 'manager'])) return undefined
 
-  if (req.method === 'OPTIONS') {
-    res.status(200).end()
-    return
+  const { filename, base64Data, contentType = 'image/png' } = req.body || {}
+  if (typeof base64Data !== 'string' || !base64Data) {
+    return res.status(400).json({ error: 'The image is missing.' })
   }
-
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' })
+  if (!IMAGE_TYPES.includes(contentType)) {
+    return res.status(400).json({ error: 'Use a PNG, JPEG, WebP or SVG image.' })
+  }
+  const buffer = Buffer.from(base64Data.replace(/^data:[^,]*,/, ''), 'base64')
+  if (!buffer.length || buffer.length > MAX_BYTES) {
+    return res.status(400).json({ error: 'The image must be 3 MB or smaller.' })
   }
 
   try {
-    const { filename, base64Data, contentType } = req.body || {}
-
-    if (!base64Data) {
-      return res.status(400).json({ error: 'Missing base64Data in request payload' })
-    }
-
-    const cleanName = filename || `upload-${Date.now()}.png`
-    const mime = contentType || 'image/png'
-
-    // Extract raw buffer from base64
-    const base64PrefixMatch = base64Data.match(/^data:([^;]+);base64,(.+)$/)
-    const rawData = base64PrefixMatch ? base64PrefixMatch[2] : base64Data
-    const buffer = Buffer.from(rawData, 'base64')
-
-    const token = process.env.BLOB_READ_WRITE_TOKEN
-
-    if (!token) {
-      return res.status(500).json({
-        error: 'Vercel Blob token is missing in environment variables (BLOB_READ_WRITE_TOKEN)',
-      })
-    }
-
-    const blob = await put(cleanName, buffer, {
+    const name = String(filename || 'image').replace(/[^A-Za-z0-9._-]+/g, '-').slice(-80)
+    const blob = await put(`uploads/${name}`, buffer, {
       access: 'public',
-      contentType: mime,
-      token,
+      contentType,
+      token: process.env.BLOB_READ_WRITE_TOKEN,
       addRandomSuffix: true,
     })
-
-    return res.status(200).json({
-      success: true,
-      url: blob.url,
-      downloadUrl: blob.downloadUrl,
-      pathname: blob.pathname,
-      contentType: blob.contentType,
-      size: buffer.length,
-    })
+    return res.status(200).json({ success: true, url: blob.url })
   } catch (err) {
-    console.error('Vercel Blob upload failed:', err)
-    return res.status(500).json({
-      error: err.message || 'Internal server error while uploading to Vercel Object Storage',
-    })
+    console.error('Image upload failed:', err)
+    return res.status(500).json({ error: 'The image could not be stored. Try again.' })
   }
 }
-

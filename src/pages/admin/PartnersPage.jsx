@@ -149,16 +149,24 @@ export function PartnersPage() {
   }
 
   const handleToggleActive = async (partner) => {
-    await workOrderStore.savePartnerAsync({
-      ...partner,
-      active: partner.active === false,
-    })
+    try {
+      await workOrderStore.savePartnerAsync({
+        ...partner,
+        active: partner.active === false,
+      })
+    } catch (err) {
+      alert(`Partner not updated: ${err.message}`)
+    }
     loadPartners()
   }
 
   const handleDelete = async (id, partnerName) => {
     if (confirm(`Remove trusted partner "${partnerName}" from the slider?`)) {
-      await workOrderStore.deletePartnerAsync(id)
+      try {
+        await workOrderStore.deletePartnerAsync(id)
+      } catch (err) {
+        alert(`Partner not removed: ${err.message}`)
+      }
       loadPartners()
     }
   }

@@ -1,5 +1,5 @@
+import { Icon } from '../components/ui/Icon'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   CUSTOM_SPEC_ID,
   backgroundSwatches,
@@ -327,48 +327,27 @@ export function PassportPhotoPage() {
   const controlsDisabled = !transform || busy
 
   return (
-    <div className="page page-passport">
-      <header className="workspace-head glass-panel">
-        <div className="workspace-head-top">
-          <div className="studio-breadcrumb">
-            <Link to="/">Studio</Link>
-            <span className="crumb-sep">/</span>
-            <span className="crumb-current">Passport Photo</span>
+    <div className="page page-tool page-passport">
+      <header className="page-head">
+        <h1>Passport photo</h1>
+        <p>
+          Turn a portrait into a correctly sized passport, visa or ID photo. Your face is centred and the background
+          replaced in your browser, so the photo is never uploaded.
+        </p>
+        <dl className="facts">
+          <div>
+            <dt>Document</dt>
+            <dd>{spec.country === 'Common sizes' ? spec.label : `${spec.country}: ${spec.label}`}</dd>
           </div>
-          <div className="engine-status-pill">
-            <span className="status-ping-inline" />
-            <span>Runs on your device</span>
+          <div>
+            <dt>Print size</dt>
+            <dd>{spec.widthMm} × {spec.heightMm} mm</dd>
           </div>
-        </div>
-
-        <div className="workspace-head-body">
-          <div className="workspace-title-wrap">
-            <h1 className="workspace-title">Passport Photo Studio</h1>
-            <p className="workspace-desc">
-              Turn any portrait into a correctly sized passport, visa or ID photo. Your face is centred and the
-              background replaced automatically, entirely in your browser, so the photo is never uploaded.
-            </p>
+          <div>
+            <dt>Digital size</dt>
+            <dd>{out.width} × {out.height} px at {DPI} DPI</dd>
           </div>
-        </div>
-
-        <div className="workspace-meta-strip">
-          <div className="meta-strip-item">
-            <span className="strip-lbl">Document</span>
-            <span className="strip-val">{spec.country === 'Common sizes' ? spec.label : `${spec.country}: ${spec.label}`}</span>
-          </div>
-          <div className="meta-strip-item">
-            <span className="strip-lbl">Print size</span>
-            <span className="strip-val">{spec.widthMm} × {spec.heightMm} mm</span>
-          </div>
-          <div className="meta-strip-item">
-            <span className="strip-lbl">Digital size</span>
-            <span className="strip-val">{out.width} × {out.height} px · {DPI} DPI</span>
-          </div>
-          <div className="meta-strip-item">
-            <span className="strip-lbl">Privacy</span>
-            <span className="strip-val">No upload · No storage</span>
-          </div>
-        </div>
+        </dl>
       </header>
 
       <div className="pp-layout">
@@ -477,7 +456,7 @@ export function PassportPhotoPage() {
               ) : (
                 <>
                   <div className="drop-icon-box">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                       <circle cx="12" cy="13" r="4" />
                     </svg>
@@ -566,8 +545,8 @@ export function PassportPhotoPage() {
               {aiFailed && (
                 <div className="status-message status-error pp-status">
                   <span>
-                    The on-device AI could not be loaded, so the photo was not centred or cut out automatically. You
-                    can still position it by hand.
+                    Face detection could not be loaded, so the photo was not centred or cut out. You can still
+                    position it by hand.
                   </span>
                   <button
                     type="button"
@@ -591,7 +570,7 @@ export function PassportPhotoPage() {
                   <ul>
                     {checks.map((check) => (
                       <li key={check.id} className={check.status === 'pass' ? 'pp-pass' : 'pp-warn'}>
-                        <span className="pp-check-icon" aria-hidden="true">{check.status === 'pass' ? '✓' : '!'}</span>
+                        <span className="pp-check-icon" aria-hidden="true"><Icon name={check.status === 'pass' ? 'check' : 'alert'} /></span>
                         <span>
                           <strong>{check.label}</strong>
                           <span className="pp-check-detail">{check.detail}</span>

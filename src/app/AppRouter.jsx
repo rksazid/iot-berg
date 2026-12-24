@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { SiteLayout } from './SiteLayout'
+import { AuthProvider } from '../context/AuthContext'
 import { HomePage } from '../pages/HomePage'
 import { ConvertPage } from '../pages/ConvertPage'
 import { ProjectsPage } from '../pages/ProjectsPage'
@@ -38,19 +39,21 @@ export function AppRouter() {
         <Route path="/services/docx-to-pdf" element={<Navigate to="/convert/docx" replace />} />
       </Route>
 
-      {/* Admin Login (Clean Full-Screen Standalone View) */}
-      <Route path="/admin/login" element={<LoginPage />} />
+      <Route element={<AuthProvider />}>
+        {/* Admin Login (Clean Full-Screen Standalone View) */}
+        <Route path="/admin/login" element={<LoginPage />} />
 
-      {/* Dedicated Traditional Admin Panel (Sidebar + Minimal Topbar, No Site Header/Footer) */}
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminDashboardPage />} />
-        <Route path="work-orders" element={<WorkOrdersPage />} />
-        <Route path="receipts" element={<ReceiptsPage />} />
-        <Route path="receipts/new" element={<CreateReceiptPage />} />
-        <Route path="receipts/:receiptId/edit" element={<CreateReceiptPage />} />
-        <Route path="receipts/edit/:receiptId" element={<CreateReceiptPage />} />
-        <Route path="employees" element={<EmployeesPage />} />
-        <Route path="partners" element={<PartnersPage />} />
+        {/* Dedicated Traditional Admin Panel (Sidebar + Minimal Topbar, No Site Header/Footer) */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="work-orders" element={<WorkOrdersPage />} />
+          <Route path="receipts" element={<ReceiptsPage />} />
+          <Route path="receipts/new" element={<CreateReceiptPage />} />
+          <Route path="receipts/:receiptId/edit" element={<CreateReceiptPage />} />
+          <Route path="receipts/edit/:receiptId" element={<CreateReceiptPage />} />
+          <Route path="employees" element={<EmployeesPage />} />
+          <Route path="partners" element={<PartnersPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

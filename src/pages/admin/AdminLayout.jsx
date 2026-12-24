@@ -15,10 +15,11 @@ export function AdminLayout() {
   }, [location.pathname])
 
   useEffect(() => {
+    if (!isAuthenticated) return
     workOrderStore.syncFromCloud().then((res) => {
       if (res?.storageBackend) setStorageBackend(res.storageBackend)
     })
-  }, [])
+  }, [isAuthenticated])
 
   if (!isAuthenticated) {
     return <Navigate to="/admin/login" state={{ from: location }} replace />

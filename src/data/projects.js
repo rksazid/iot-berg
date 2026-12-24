@@ -1,235 +1,148 @@
 export const featuredProjects = [
   {
     id: 'dakhil-2012-khulna-alia',
-    title: 'Dakhil 2012 Batch - Khulna Alia Madrasa',
-    shortTitle: 'Dakhil 2012 Portal',
-    tagline: 'Alumni Community Portal, Welfare Fund & Financial Transparency PWA',
-    type: 'Community Platform & Financial Transparency PWA',
-    badge: 'Production PWA',
-    badgeVariant: 'emerald',
-    status: 'Production Live',
+    title: 'Dakhil 2012, Khulna Alia Madrasa',
+    kind: 'Alumni portal and welfare fund',
     repoUrl: 'https://github.com/rksazid/dakhil-2012-khulna-alia',
     liveUrl: 'https://dakhil-2012-khulna-alia.vercel.app',
     image: '/projects/dakhil-2012.jpg',
+    imageAlt: 'Dakhil 2012 home page in Bangla with the fund totals shown publicly',
     icon: '/projects/dakhil-2012-icon.png',
     summary:
-      'A modern, 100% serverless alumni community portal and welfare fund management platform for Dakhil 2012 Batch of Khulna Alia Madrasa. Features live public financial transparency, dynamic 2D spreadsheet monthly ledgers, digital donation tracking (bKash, Nagad, Bank, Cash), member directory with blood donor search, community forum, and photo memory archive.',
-    description:
-      'Engineered as a high-security, transparent community platform built on Next.js 16 App Router, Prisma ORM, and Neon Serverless PostgreSQL. It delivers complete public accountability with real-time financial stats, role-based access control (Super Admin, Fund Manager, Member), spreadsheet-style inline ledger editing with Excel/CSV export, offline-capable PWA architecture, and granular change audit trails with before/after JSON diffs.',
-    techStack: [
-      'Next.js 16 (App Router)',
-      'React 19',
-      'TypeScript',
-      'Prisma v6',
-      'PostgreSQL (Neon)',
-      'Tailwind CSS v4',
-      'JWT RBAC Auth',
-      'PWA & Service Worker',
-      'Lucide Icons',
-    ],
-    metrics: [
-      { label: 'Financial Shield', value: '100% Transparent' },
-      { label: 'Ledger Engine', value: '2D Dynamic Grid' },
-      { label: 'Database & ORM', value: 'Neon + Prisma v6' },
-      { label: 'Access Control', value: 'Multi-Role RBAC' },
+      'A batch of madrasa classmates runs its welfare fund here. Collections, payouts and the balance are public, and members can find each other or a blood donor.',
+    techStack: ['Next.js 16', 'React 19', 'TypeScript', 'Prisma', 'PostgreSQL', 'Tailwind CSS'],
+    facts: [
+      { label: 'Payments', value: 'bKash, Nagad, bank and cash' },
+      { label: 'Exports', value: 'Excel and CSV' },
     ],
     highlights: [
-      'Live financial transparency dashboard: public counters for active funds, total collections, welfare disbursements, and net balance',
-      'Spreadsheet-style monthly ledger grid: interactive 2D member-by-month financial accounting with inline cell editing and Excel/CSV download',
-      'Digital payment verification queue: supports bKash, Nagad, Bank transfer, and direct cash submissions with 1-click admin approval',
-      'Batchmate directory & blood donor registry: searchable profiles with instant blood group filtering for urgent medical emergencies',
-      'Interactive community forum & memories gallery: multi-layered nested discussions, user badges, and high-resolution photo albums with lightbox',
-      'Granular audit trail & RBAC: complete change tracking with before/after JSON diffs, timestamped activity logs, and role permissions',
+      'Public totals for money collected, paid out and left in the fund',
+      'Monthly ledger with one row per member, edited in place',
+      'Payments wait in a queue until an admin approves them',
+      'Member directory with a blood group filter for emergencies',
+      'Forum and photo albums',
+      'Change log that shows each record before and after an edit',
     ],
-    hasApiDocs: false,
   },
   {
     id: 'easy-check-in',
-    title: 'Easy Check-In - Multi-Tenant Presence & Geofence SaaS',
-    shortTitle: 'Easy Check-In',
-    tagline: 'Location-Based Presence, Member Attendance & PWA Platform',
-    type: 'Progressive Web Application (PWA) & Mobile REST API',
-    badge: 'Production PWA',
-    badgeVariant: 'teal',
-    status: 'Production Live',
+    title: 'Easy Check-In',
+    kind: 'Attendance by location',
     repoUrl: 'https://github.com/rksazid/easy-check-in',
     liveUrl: 'https://easy-check-in-app.vercel.app',
     docsUrl: 'https://github.com/rksazid/easy-check-in#documentation',
     image: '/projects/easy-check-in.png',
+    imageAlt: 'Easy Check-In home screen with one large check in button and recent visits',
     icon: '/projects/easy-check-in-icon.png',
     summary:
-      'A location-based attendance and check-in platform engineered for gyms, coworking hubs, and modern offices. Members verify physical presence with 1-tap proximity detection, while admins gain real-time visibility, automated daily Slack digests, monthly attendance analytics, and CSV exports.',
-    description:
-      'Built as an installable, cross-platform Progressive Web Application (PWA) backed by a comprehensive Bearer-token REST API for companion Flutter mobile apps. Easy Check-In couples privacy-first GPS hardware checks (zero background battery drain or passive tracking) with Neon PostgreSQL and Drizzle ORM, offering multi-tenant organization boundaries, Leaflet geofencing, and automated daily attendance reporting.',
-    techStack: [
-      'Next.js 16 (App Router)',
-      'React 19',
-      'TypeScript',
-      'Better Auth',
-      'Drizzle ORM',
-      'PostgreSQL (Neon)',
-      'Tailwind CSS v4',
-      'Leaflet & OSM',
-      'PWA & Service Worker',
-      'Mobile REST API',
-    ],
-    metrics: [
-      { label: 'Presence Flow', value: '1-Tap Proximity' },
-      { label: 'Multi-Tenancy', value: 'Super & Org Roles' },
-      { label: 'Data Engine', value: 'Neon + Drizzle' },
-      { label: 'Client Model', value: 'PWA + Mobile API' },
+      'Gyms, coworking spaces and offices use it to record who is there. Members tap once when they arrive, and admins get a daily summary in Slack.',
+    techStack: ['Next.js 16', 'React 19', 'TypeScript', 'Better Auth', 'Drizzle', 'PostgreSQL', 'Leaflet'],
+    facts: [
+      { label: 'Works on', value: 'Web, installable, with an API for mobile apps' },
+      { label: 'Location', value: 'Read only when you tap check in' },
     ],
     highlights: [
-      '1-tap proximity check-in: verifies real-time GPS hardware coordinates against active place geofences with zero background battery drain',
-      'Multi-tenant permission hierarchy: account-level Super Admin, organization Admin, and Member permissions with role-gated routes',
-      'Full mobile REST API specification: Bearer token authorization, user state, nearby geofenced places, and offline batch synchronization for Flutter clients',
-      'Slack workspace integration: incoming webhooks for real-time join/place approval alerts and cron-driven daily attendance digests',
-      'Interactive Leaflet maps: OpenStreetMap tiles paired with a server-side Photon geocoding proxy (/api/geocode) for keyless address search',
-      'Zero-telemetry privacy model & auto-cap: reads GPS exclusively on explicit button clicks, auto-closing unclosed visits at the 12-hour organization limit',
+      'Check in with one tap when you are inside the place',
+      'Separate roles for super admins, organization admins and members',
+      'API for Flutter apps, with offline check-ins synced later',
+      'Slack alerts for join requests and a daily attendance digest',
+      'OpenStreetMap address search without an API key',
+      'Forgotten visits close themselves after 12 hours',
     ],
-    hasApiDocs: false,
   },
   {
     id: 'pdf-lagbe',
-    title: 'pdf-lagbe - High-Throughput Document & PDF API',
-    shortTitle: 'pdf-lagbe API',
-    tagline: 'Public Developer API & Headless Document Rendering Engine',
-    type: 'Public REST API & Developer Engine',
-    badge: 'Public API',
-    badgeVariant: 'brand',
-    status: 'Live & Open Source',
+    title: 'pdf-lagbe',
+    kind: 'Public PDF API',
     repoUrl: 'https://github.com/rksazid/pdf-lagbe',
     liveUrl: 'https://pdf-lagbe.onrender.com',
-    secondaryUrl: 'https://pdf-lagbe.vercel.app',
-    playgroundRoute: '/convert/html',
     summary:
-      'A production-grade, developer-friendly document-to-PDF REST API microservice. Converts HTML, Markdown, and Microsoft Word (.docx) files to pixel-perfect PDFs with full JavaScript execution, Chart.js support, QR codes, Tailwind CSS, and 3-layer security isolation.',
-    description:
-      'Built for developers needing reliable, programmatic PDF generation in their web and cloud applications. Anyone can send HTTP POST requests with raw HTML, Markdown strings, or DOCX binaries to receive standards-compliant PDF byte streams with sub-second turnaround and zero data retention.',
-    techStack: ['Node.js', 'TypeScript', 'Express', 'Puppeteer v130', 'DOMPurify', 'Docker'],
-    metrics: [
-      { label: 'Avg Latency', value: '<350ms' },
-      { label: 'Security Shield', value: '3-Layer' },
-      { label: 'Execution', value: 'Zero Retention' },
-      { label: 'Cloud Failover', value: 'Multi-Region' },
+      'The open source API behind our Document Studio. Send HTML, Markdown or a Word file in a POST request and get a PDF back.',
+    techStack: ['Node.js', 'TypeScript', 'Express', 'Puppeteer', 'DOMPurify', 'Docker'],
+    facts: [
+      { label: 'Access', value: 'Free, no API key' },
+      { label: 'Runs on', value: 'Render and Vercel' },
     ],
     highlights: [
-      'Full CSS & JS execution: renders dynamic Chart.js, QRCode.js, Google Fonts, and Tailwind CDN scripts',
-      'GitHub Flavored Markdown parsing with syntax-highlighted code blocks, tables, and task lists',
-      'Binary DOCX to PDF conversion preserving formatting and embedded graphics',
-      '3-layer security shield: DOMPurify sanitization, runtime API overrides, and network interceptors',
-      'Configurable print layout: paper format (A4, Letter, A3), custom margins, landscape toggle, scale, and header/footer templates',
-      'Ephemeral in-memory buffers: document payloads are never saved to disk or external databases',
+      'Runs Chart.js, QR code scripts, Google Fonts and Tailwind before printing',
+      'Markdown with tables, task lists and highlighted code',
+      'Word files with their images and formatting',
+      'HTML is sanitized and network calls are filtered',
+      'Paper size, margins, scale, header and footer in the request',
+      'Documents stay in memory and are not saved',
     ],
     hasApiDocs: true,
   },
   {
     id: 'quran-word-by-word',
-    title: 'Al-Quran Word By Word',
-    shortTitle: 'Quran Word By Word',
-    tagline: 'Linguistic Study & Translation Progressive Web App',
-    type: 'Progressive Web Application (PWA)',
-    badge: 'Production PWA',
-    badgeVariant: 'emerald',
-    status: 'Production Live',
+    title: 'Al-Quran Word by Word',
+    kind: 'Quran study app',
     liveUrl: 'https://quranwordbyword.onrender.com/',
     image: '/projects/quran-word-by-word.jpg',
+    imageAlt: 'Surah Al-Fatihah with a Bengali meaning under each Arabic word',
     icon: '/projects/quran-icon.svg',
-    mediaBadge: 'Word-by-Word Study UI',
     summary:
-      'A modern, privacy-first Progressive Web Application designed for in-depth Quranic study. Features word-by-word Bengali and English translations, root word analysis, offline Mushaf reading via Service Worker caching, and customizable Arabic typography.',
-    description:
-      'Al-Quran Word By Word provides learners and scholars with deep linguistic breakdown of the Holy Quran. Built as an offline-first PWA with zero telemetry or tracking, it stores bookmarks and reading positions strictly on the user device while offering 30 Juz page navigation, audio synchronization, and built-in Dua & Tasbeeh counters.',
-    techStack: ['React', 'Progressive Web App (PWA)', 'Service Workers', 'Arabic NLP', 'Web Audio API', 'Cloud Hosted'],
-    metrics: [
-      { label: 'Mushaf Scope', value: '30 Juz (Para)' },
-      { label: 'Translations', value: 'Bengali + English' },
-      { label: 'Architecture', value: 'Offline First PWA' },
-      { label: 'User Privacy', value: 'Zero Telemetry' },
+      'Read the Quran with the meaning under every word, in Bengali or English. It works offline and keeps your place on your own device.',
+    techStack: ['React', 'Service Workers', 'Web Audio API'],
+    facts: [
+      { label: 'Covers', value: 'All 30 juz' },
+      { label: 'Translations', value: 'Bengali and English' },
     ],
     highlights: [
-      'Interactive word-by-word Arabic vocabulary decomposition with Bengali and English meanings',
-      'Complete 30 Juz Mushaf reader with page-by-page memorization (Hifz) tracking',
-      'Progressive Web App (PWA) with Service Worker offline caching for uninterrupted reading without internet',
-      'Zero-tracking privacy model: no remote databases or cookies; all reading state stays in local storage',
-      'Customizable reading experience: multiple Arabic calligraphic fonts (Uthmani, Indo-Pak), dark & light themes, and auto-scroll',
-      'Curated Dua collections with integrated digital Tasbeeh counter and audio recitation',
+      'Meaning under each Arabic word',
+      'Page by page reader with memorization tracking',
+      'Installs as an app and reads offline',
+      'No account and no tracking, bookmarks stay on the device',
+      'Uthmani and Indo-Pak scripts, dark and light themes',
+      'Dua collections, a tasbeeh counter and recitation audio',
     ],
-    hasApiDocs: false,
   },
   {
     id: 'new-age-kids-school',
-    title: 'New Age Kids School Portal',
-    shortTitle: 'New Age Kids School',
-    tagline: 'Institutional Management Platform & Student Admissions Portal',
-    type: 'Institutional Platform & LMS',
-    badge: 'Live School Portal',
-    badgeVariant: 'amber',
-    status: 'Production Live',
+    title: 'New Age Kids School',
+    kind: 'School site and admissions',
     liveUrl: 'https://newagekidsschool.com/',
     image: '/projects/new-age-kids-school.jpg',
+    imageAlt: 'New Age Kids School notice page with admission sessions and fees',
     icon: '/projects/kids-school-icon.svg',
-    mediaBadge: 'Institutional Portal',
     summary:
-      'A comprehensive web portal and school management platform for New Age Kids School, serving hundreds of students across international cohorts in Japan, Bangladesh, and globally with admissions, digital academics, and Zoom integrations.',
-    description:
-      'New Age Kids School delivers an end-to-end academic management ecosystem. It powers the school digital presence, dynamic admission cycles, batch schedules, faculty profiles, video orientations, homework submissions, and digital academic syllabi tailored for multicultural multilingual education (Bangla, English, and Arabic).',
-    techStack: ['Ruby on Rails', 'PostgreSQL', 'AWS S3 Asset Pipeline', 'Bootstrap 5', 'Zoom Cloud API', 'Responsive UI'],
-    metrics: [
-      { label: 'Active Students', value: '350+ Students' },
-      { label: 'Academic Batches', value: '90+ Batches' },
-      { label: 'Faculty Directory', value: '28 Teachers' },
-      { label: 'International Reach', value: 'Japan & BD' },
+      'An online school teaching Bangla, English and Arabic to children in Japan, Bangladesh and elsewhere. Families apply, get a batch and join lessons from one site.',
+    techStack: ['Ruby on Rails', 'PostgreSQL', 'AWS S3', 'Bootstrap 5', 'Zoom API'],
+    facts: [
+      { label: 'Students', value: '350+' },
+      { label: 'Batches', value: '90+' },
+      { label: 'Teachers', value: '28' },
     ],
     highlights: [
-      'Automated multi-session digital admissions workflow with multi-currency fee schedules (USD, BDT, JPY, EUR)',
-      'Academic batch and lesson portal coordinating dual-timezone schedules across Japan and Bangladesh',
-      'Faculty directory showcasing specialized PhD and Master-level educators across languages and sciences',
-      'High-throughput AWS S3 media pipeline for institutional notice boards, photo galleries, and digital magazines',
-      'Integrated virtual classroom workflow with Zoom App schedule links and orientation video modules',
-      'Multilingual curriculum management for Bangla, English, and Arabic foundational studies',
+      'Admission sessions with fees in USD, BDT, JPY and EUR',
+      'Lesson times shown for both Japan and Bangladesh',
+      'Teacher profiles',
+      'Notices, photo galleries and a digital magazine',
+      'Zoom links and orientation videos next to the schedule',
+      'Homework and syllabus for each batch',
     ],
-    hasApiDocs: false,
   },
   {
     id: 'riffats-classroom',
-    title: "Riffat's Classroom - English Learning LMS",
-    shortTitle: "Riffat's Classroom",
-    tagline: '“Learn English. Build Confidence. Shine Brighter.”',
-    type: 'EdTech LMS & Interactive Learning Platform',
-    badge: 'Live LMS Platform',
-    badgeVariant: 'teal',
-    status: 'Production Live',
+    title: "Riffat's Classroom",
+    kind: 'English lessons for young learners',
     liveUrl: 'https://riffats-classroom.vercel.app/',
     image: '/projects/riffats-classroom.jpg',
+    imageAlt: "Riffat's Classroom home page with today's grammar challenge",
     icon: '/projects/riffats-classroom-icon.svg',
-    mediaBadge: 'English Learning LMS',
     summary:
-      'A warm, student-centered digital classroom providing structured grammar mastery, daily challenges, and exam preparation for young learners through video explanations, worksheets, and interactive quizzes.',
-    description:
-      "Built as a welcoming, structured English Learning Management System led by experienced instructor Riffat Nasrin. Features daily streak-based grammar challenges without requiring signup to test skills, structured English topic paths, timed quizzes and exams, interactive community boards, notice feeds, and a dedicated Teacher Portal.",
-    techStack: [
-      'Next.js (App Router)',
-      'React',
-      'TypeScript',
-      'Tailwind CSS',
-      'Teacher & Student Portal',
-      'Timed Quiz Engine',
-      'Cloud Hosted',
-    ],
-    metrics: [
-      { label: 'Daily Habit', value: 'Grammar Challenge' },
-      { label: 'Focus Area', value: 'Structured Mastery' },
-      { label: 'Assessments', value: 'Quizzes & Exams' },
-      { label: 'Experience', value: 'Student-Centered' },
+      'English teacher Riffat Nasrin runs her lessons here, with video explanations, worksheets and a new grammar challenge every day.',
+    techStack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+    facts: [
+      { label: 'Daily challenge', value: 'Open to try without an account' },
+      { label: 'For', value: 'Students and teachers' },
     ],
     highlights: [
-      'Structured grammar curriculum covering sentence building, articles, and question formation with clear rules and worksheets',
-      'Signature Today’s Grammar Challenge with timed drills, streak tracking, and frictionless no-login self-testing',
-      'Dedicated Teacher Portal for managing lessons, courses, community announcements, and notices cleanly',
-      'Warm, approachable editorial design paired with interactive quizzes and exam preparation workflows',
+      'Grammar topics in order, from sentence building to questions',
+      'A timed daily challenge with streaks',
+      'Teacher portal for lessons, courses and notices',
+      'Timed quizzes and exam preparation',
     ],
-    hasApiDocs: false,
   },
 ]
 
@@ -241,15 +154,15 @@ export const apiDocumentation = {
   baseUrlVercel: 'https://pdf-lagbe.vercel.app',
   localUrl: 'http://localhost:3000',
   description:
-    'pdf-lagbe is an open, high-throughput document-to-PDF REST API. You can send JSON or multipart requests from any backend (Node.js, Python, PHP, Go, Ruby) or frontend application to generate high-resolution PDFs.',
+    'An open source API that turns HTML, Markdown and Word files into PDF. Call it from any language that can send a POST request.',
   endpoints: [
     {
       id: 'html-to-pdf',
       method: 'POST',
       path: '/api/v1/html-to-pdf',
-      title: 'HTML to PDF Conversion',
+      title: 'HTML to PDF',
       description:
-        'Compiles raw HTML or full document markup into a PDF using headless Chromium. Executes dynamic JavaScript, Chart.js, QR codes, Google Fonts, and custom @page print rules.',
+        'Prints an HTML document to PDF with headless Chromium. Scripts, web fonts and @page rules run first.',
       contentType: 'application/json',
       responseType: 'application/pdf',
       playgroundTool: 'html',
@@ -270,7 +183,7 @@ export const apiDocumentation = {
       curlSnippet: `curl -X POST https://pdf-lagbe.onrender.com/api/v1/html-to-pdf \\
   -H "Content-Type: application/json" \\
   -d '{
-    "html": "<html><head><style>body{font-family:sans-serif;padding:32px;}h1{color:#4f46e5;}</style></head><body><h1>Invoice #INV-2026</h1><p>Amount: $1,450.00 USD</p></body></html>",
+    "html": "<html><head><style>body{font-family:sans-serif;padding:32px;}h1{color:#0a5f94;}</style></head><body><h1>Invoice #INV-2026</h1><p>Amount: $1,450.00 USD</p></body></html>",
     "format": "A4",
     "landscape": false,
     "margin": { "top": "15mm", "right": "15mm", "bottom": "15mm", "left": "15mm" },
@@ -290,12 +203,12 @@ const response = await fetch('https://pdf-lagbe.onrender.com/api/v1/html-to-pdf'
         <head>
           <style>
             body { font-family: Inter, sans-serif; padding: 2rem; color: #0f172a; }
-            h1 { color: #4f46e5; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+            h1 { color: #0a5f94; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
           </style>
         </head>
         <body>
-          <h1>Executive Report</h1>
-          <p>Generated dynamically via IoT-Berg pdf-lagbe API.</p>
+          <h1>Monthly report</h1>
+          <p>Orders are up 12% on last month.</p>
         </body>
       </html>
     \`,
@@ -319,7 +232,7 @@ payload = {
     "html": """
     <html>
       <body style="font-family: sans-serif; padding: 30px;">
-        <h1 style="color: #4f46e5;">Automated Certificate</h1>
+        <h1 style="color: #0a5f94;">Certificate of completion</h1>
         <p>Recipient: Rezaul Karim</p>
       </body>
     </html>
@@ -334,7 +247,7 @@ response = requests.post(url, json=payload, headers={"Content-Type": "applicatio
 if response.status_code == 200:
     with open("certificate.pdf", "wb") as f:
         f.write(response.content)
-    print("PDF saved successfully!")
+    print("PDF saved")
 else:
     print(f"Error {response.status_code}: {response.text}")`,
     },
@@ -342,9 +255,9 @@ else:
       id: 'md-to-pdf',
       method: 'POST',
       path: '/api/v1/md-to-pdf',
-      title: 'Markdown to PDF Conversion',
+      title: 'Markdown to PDF',
       description:
-        'Converts GitHub Flavored Markdown (GFM) strings into styled PDFs with syntax-highlighted code blocks, tables, task lists, and footnotes.',
+        'Turns GitHub Flavored Markdown into a styled PDF, including tables, task lists, footnotes and highlighted code.',
       contentType: 'application/json',
       responseType: 'application/pdf',
       playgroundTool: 'markdown',
@@ -359,7 +272,7 @@ else:
       curlSnippet: `curl -X POST https://pdf-lagbe.onrender.com/api/v1/md-to-pdf \\
   -H "Content-Type: application/json" \\
   -d '{
-    "markdown": "# Technical Specification\\n\\n| Endpoint | Protocol | Latency |\\n|---|---|---|\\n| \`/api/v1/html-to-pdf\` | HTTP/2 | ~280ms |\\n\\n\`\`\`typescript\\ninterface ReportPayload {\\n  title: string;\\n  timestamp: number;\\n}\\n\`\`\`\\n\\n- [x] Security audit verified\\n- [x] Ephemeral sandbox active",
+    "markdown": "# Technical Specification\\n\\n| Field | Type | Default |\\n|---|---|---|\\n| \`format\` | string | A4 |\\n\\n\`\`\`typescript\\ninterface ReportPayload {\\n  title: string;\\n  timestamp: number;\\n}\\n\`\`\`\\n\\n- [x] Draft written\\n- [ ] Reviewed",
     "format": "A4"
   }' \\
   --output specification.pdf`,
@@ -370,14 +283,14 @@ else:
     markdown: \`
 # Quarterly Changelog
 
-## Core Improvements
-- **Dual Cloud Routing**: Auto-failover across Render and Vercel.
-- **Syntax Highlighting**: Prism themes for 20+ languages.
+## What changed
+- **Backup server**: requests move to Vercel when Render fails.
+- **Code blocks**: syntax highlighting added.
 
-| Service | Status | Uptime |
-|---------|--------|--------|
-| Puppeteer Cluster | Online | 99.9% |
-| DOCX Converter | Online | 99.9% |
+| Area | Status |
+|------|--------|
+| HTML | Released |
+| Word | Released |
     \`,
     format: 'A4',
     margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' }
@@ -389,7 +302,7 @@ const pdfBlob = await response.blob();`,
 
 url = "https://pdf-lagbe.onrender.com/api/v1/md-to-pdf"
 payload = {
-    "markdown": "# Architecture Blueprint\\n\\n- Ephemeral Chromium\\n- DOMPurify Isolation",
+    "markdown": "# Meeting notes\\n\\n- Budget approved\\n- Next review in March",
     "format": "Letter"
 }
 
@@ -401,9 +314,9 @@ with open("blueprint.pdf", "wb") as f:
       id: 'docx-to-pdf',
       method: 'POST',
       path: '/api/v1/docx-to-pdf',
-      title: 'Word (.docx) to PDF Conversion',
+      title: 'Word to PDF',
       description:
-        'Uploads binary Microsoft Word (.docx) files up to 5 MB and converts them into standardized PDFs while preserving embedded images, tables, and typography.',
+        'Converts a .docx file of up to 5 MB and keeps its images, tables and text styles.',
       contentType: 'multipart/form-data',
       responseType: 'application/pdf',
       playgroundTool: 'docx',
@@ -440,9 +353,9 @@ with open("contract.pdf", "wb") as f:
       id: 'health-check',
       method: 'GET',
       path: '/health',
-      title: 'Cluster Health & Telemetry',
+      title: 'Health check',
       description:
-        'Returns cluster connectivity status, Puppeteer browser pool health, process uptime, and memory usage statistics.',
+        'Reports whether the server and its browsers are up, how long it has been running and how much memory it uses.',
       contentType: 'none',
       responseType: 'application/json',
       playgroundTool: 'html',

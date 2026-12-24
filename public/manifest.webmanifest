@@ -1,7 +1,7 @@
 {
-  "name": "IoT-Berg - Software Solutions & Document APIs",
+  "name": "IoT-Berg - Web apps and a free PDF converter",
   "short_name": "IoT-Berg",
-  "description": "High-performance software systems and automated document conversion engines (HTML, Markdown, DOCX to PDF).",
+  "description": "Web apps for schools, communities and businesses, and a free HTML, Markdown and Word to PDF converter.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

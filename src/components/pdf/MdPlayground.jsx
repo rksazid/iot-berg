@@ -108,7 +108,7 @@ export function MdPlayground() {
       setStatus({
         loading: false,
         error: '',
-        success: 'Markdown document converted and download started.',
+        success: 'PDF downloaded',
         generationTime: result.generationTime,
         usedEndpoint: result.usedEndpoint,
       })
@@ -133,24 +133,24 @@ export function MdPlayground() {
     <section className="playground-panel">
       <form className="pdf-form" id={FORM_ID} onSubmit={handleSubmit}>
         <EditorWorkspace
-          title="Markdown Document & Live Parsing"
-          description="Supports GitHub Flavored Markdown (GFM), syntax highlighting, tables, and task lists."
+          title="Source"
+          description="Edit the sample or open your own .md file."
           language="markdown"
           value={formState.markdown}
           onChange={(markdown) => updateField('markdown', markdown)}
           preview={{
-            label: 'Rendered HTML Output',
-            note: 'GFM Compliance',
+            label: 'Preview',
+            note: 'Scrolls with the editor',
             frame: { shell: markdownPreviewShell, bodyHtml: renderedHtml },
           }}
           syncScroll
           fileAccept=".md,.markdown,.txt"
-          fullscreenTitle="IoT-Berg Markdown Studio"
+          fullscreenTitle="Markdown to PDF"
           formId={FORM_ID}
           status={status}
           controls={
             <label className="field-inline-select">
-              <span>Endpoint:</span>
+              <span>Server</span>
               <select value={formState.endpointMode} onChange={(e) => updateField('endpointMode', e.target.value)}>
                 {endpointOptions.map((o) => (
                   <option key={o.key} value={o.key}>{o.label}</option>
@@ -164,28 +164,28 @@ export function MdPlayground() {
         <div className="form-section">
           <div className="section-head section-head-row">
             <div>
-              <h3>PDF Layout & Print Parameters</h3>
-              <p>Precise rendering options passed directly to the Chromium print pipeline.</p>
+              <h3>Page setup</h3>
+              <p>Paper, margins and what gets printed.</p>
             </div>
             <button
               type="button"
               className="toggle-advanced-btn"
               onClick={() => setShowAdvanced((v) => !v)}
             >
-              {showAdvanced ? 'Hide Advanced Options' : 'Show Advanced Options'}
+              {showAdvanced ? 'Fewer options' : 'More options'}
             </button>
           </div>
 
           <div className="form-grid-modern">
             <label className="field-group">
-              <span className="field-label">Paper Format</span>
+              <span className="field-label">Paper</span>
               <select className="select-input" value={formState.format} onChange={(e) => updateField('format', e.target.value)}>
                 {formats.map((f) => <option key={f} value={f}>{f}</option>)}
               </select>
             </label>
 
             <label className="field-group">
-              <span className="field-label">Render Zoom Scale</span>
+              <span className="field-label">Scale</span>
               <div className="scale-input-wrap">
                 <input
                   type="number"
@@ -201,7 +201,7 @@ export function MdPlayground() {
             </label>
 
             <div className="field-group field-span-2">
-              <span className="field-label">Print Orientation & Media</span>
+              <span className="field-label">Options</span>
               <div className="checkboxes-pill-row">
                 <label className={`pill-checkbox${formState.landscape ? ' selected' : ''}`}>
                   <input
@@ -209,7 +209,7 @@ export function MdPlayground() {
                     checked={formState.landscape}
                     onChange={(e) => updateField('landscape', e.target.checked)}
                   />
-                  <span>Landscape Mode</span>
+                  <span>Landscape</span>
                 </label>
 
                 <label className={`pill-checkbox${formState.printBackground ? ' selected' : ''}`}>
@@ -218,7 +218,7 @@ export function MdPlayground() {
                     checked={formState.printBackground}
                     onChange={(e) => updateField('printBackground', e.target.checked)}
                   />
-                  <span>Print Background Colors</span>
+                  <span>Print background colors</span>
                 </label>
 
                 <label className={`pill-checkbox${formState.preferCSSPageSize ? ' selected' : ''}`}>
@@ -227,7 +227,7 @@ export function MdPlayground() {
                     checked={formState.preferCSSPageSize}
                     onChange={(e) => updateField('preferCSSPageSize', e.target.checked)}
                   />
-                  <span>CSS @page Size Override</span>
+                  <span>Use the page size from CSS</span>
                 </label>
 
                 <label className={`pill-checkbox${formState.displayHeaderFooter ? ' selected' : ''}`}>
@@ -236,14 +236,14 @@ export function MdPlayground() {
                     checked={formState.displayHeaderFooter}
                     onChange={(e) => updateField('displayHeaderFooter', e.target.checked)}
                   />
-                  <span>Header & Footer Templates</span>
+                  <span>Header and footer</span>
                 </label>
               </div>
             </div>
 
             {/* Margins Row */}
             <div className="field-group field-span-2">
-              <span className="field-label">Page Margins (Top / Right / Bottom / Left)</span>
+              <span className="field-label">Margins</span>
               <div className="margins-quad-row">
                 <div className="margin-input-box">
                   <span className="margin-tag">Top</span>
@@ -292,7 +292,7 @@ export function MdPlayground() {
             {showAdvanced && formState.displayHeaderFooter && (
               <>
                 <label className="field-group field-span-2">
-                  <span className="field-label">Header HTML Template</span>
+                  <span className="field-label">Header HTML</span>
                   <textarea
                     rows="3"
                     className="text-area-code"
@@ -301,7 +301,7 @@ export function MdPlayground() {
                   />
                 </label>
                 <label className="field-group field-span-2">
-                  <span className="field-label">Footer HTML Template</span>
+                  <span className="field-label">Footer HTML</span>
                   <textarea
                     rows="3"
                     className="text-area-code"
@@ -320,25 +320,25 @@ export function MdPlayground() {
             {status.loading && (
               <div className="status-message status-loading">
                 <span className="spinner" />
-                <span>Compiling markdown and generating PDF buffer…</span>
+                <span>Making the PDF…</span>
               </div>
             )}
             {status.error && (
               <div className="status-message status-error">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 <span>{status.error}</span>
               </div>
             )}
             {status.success && (
               <div className="status-message status-success">
                 <div className="status-success-head">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                   <span>{status.success}</span>
                 </div>
                 <div className="status-meta-badges">
                   {status.generationTime && (
                     <span className="meta-badge-item">
-                      ⚡ Render Time: <strong>{status.generationTime}ms</strong>
+                      Rendered in <strong>{status.generationTime} ms</strong>
                     </span>
                   )}
                   {status.usedEndpoint && (
@@ -355,7 +355,7 @@ export function MdPlayground() {
         {/* Unified Bottom Action Bar with Filename */}
         <div className="workspace-action-bar">
           <div className="filename-input-wrap">
-            <span className="filename-label">Save as:</span>
+            <span className="filename-label">File name</span>
             <input
               type="text"
               className="filename-input"
@@ -367,18 +367,18 @@ export function MdPlayground() {
 
           <div className="action-buttons-group">
             <button className="button button-secondary" type="button" onClick={handleReset}>
-              Reset Template
+              Reset
             </button>
             <button className="button button-primary action-btn-generate" type="submit" disabled={status.loading}>
               {status.loading ? (
                 <>
                   <span className="spinner-white" />
-                  <span>Generating PDF…</span>
+                  <span>Making the PDF…</span>
                 </>
               ) : (
                 <>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span>Generate & Download PDF</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Download PDF</span>
                 </>
               )}
             </button>

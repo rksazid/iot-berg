@@ -7,13 +7,13 @@ const secondaryUrl =
 const manualEndpoints = [
   {
     key: 'primary',
-    label: 'Primary endpoint',
+    label: 'Main server',
     value: primaryUrl,
     note: 'Preferred deployment for normal traffic.',
   },
   {
     key: 'secondary',
-    label: 'Secondary endpoint',
+    label: 'Backup server',
     value: secondaryUrl,
     note: 'Backup deployment for resilience and testing.',
   },
@@ -24,7 +24,7 @@ const manualEndpoints = [
 export const endpointOptions = [
   {
     key: 'auto',
-    label: 'Auto select',
+    label: 'Automatic',
     note: 'Tries the primary endpoint first and falls back when the request cannot be completed.',
   },
   ...manualEndpoints,

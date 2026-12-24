@@ -234,7 +234,12 @@ export function EmployeesPage() {
 
   const handleDeleteEmployee = async (emp) => {
     if (confirm(`Are you sure you want to remove ${emp.fullName} (${emp.employeeId}) from records?`)) {
-      await employeeStore.deleteEmployeeAsync(emp.id)
+      try {
+        await employeeStore.deleteEmployeeAsync(emp.id)
+      } catch (err) {
+        alert(`Employee not removed: ${err.message}`)
+        return
+      }
       setEmployees(employeeStore.getAllEmployees())
       showNotification(`Employee ${emp.fullName} removed.`)
     }
@@ -337,7 +342,7 @@ export function EmployeesPage() {
       setShowDocModal(false)
     } catch (err) {
       console.error('Failed to generate appointment letter PDF:', err)
-      alert(`PDF Generation failed: ${err.message}`)
+      alert(`The letter was not finished: ${err.message}`)
     } finally {
       setGeneratingDocId(null)
     }
@@ -388,7 +393,12 @@ export function EmployeesPage() {
 
   const handleDeleteDocument = async (id) => {
     if (confirm('Delete this generated document record?')) {
-      await employeeStore.deleteDocumentAsync(id)
+      try {
+        await employeeStore.deleteDocumentAsync(id)
+      } catch (err) {
+        alert(`Document not deleted: ${err.message}`)
+        return
+      }
       setDocuments(employeeStore.getAllDocuments())
       showNotification('Document record deleted.')
     }
