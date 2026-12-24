@@ -135,11 +135,15 @@ function persist(key, data) {
 async function commit(key, change, toPayload) {
   const before = localStorage.getItem(key)
   const result = change()
+  const changed = localStorage.getItem(key)
   try {
     await registryAction(toPayload(result))
   } catch (err) {
-    if (before === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, before)
+    // An expired session has already cleared the records. Do not bring them back.
+    if (localStorage.getItem(key) === changed) {
+      if (before === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, before)
+    }
     throw err
   }
   return result
