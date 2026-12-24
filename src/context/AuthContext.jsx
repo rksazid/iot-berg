@@ -6,6 +6,12 @@ import { employeeStore } from '../lib/employeeStore'
 
 const AuthContext = createContext(null)
 
+// Client and employee records must not stay in the browser without a session.
+function clearRecords() {
+  workOrderStore.clearLocal()
+  employeeStore.clearLocal()
+}
+
 /** Wraps the admin routes and holds the user the server says is signed in. */
 export function AuthProvider() {
   const [currentUser, setCurrentUser] = useState(null)
@@ -15,10 +21,13 @@ export function AuthProvider() {
     // Left over from the old sign in, which kept the session in the browser.
     localStorage.removeItem('iotberg_auth_session')
 
-    const handleSignedOut = () => setCurrentUser(null)
+    const handleSignedOut = () => {
+      clearRecords()
+      setCurrentUser(null)
+    }
     window.addEventListener(SIGNED_OUT_EVENT, handleSignedOut)
     adminRequest('/api/session')
-      .then(({ user }) => setCurrentUser(user))
+      .then(({ user }) => (user ? setCurrentUser(user) : handleSignedOut()))
       .catch(() => setCurrentUser(null))
       .finally(() => setChecking(false))
     return () => window.removeEventListener(SIGNED_OUT_EVENT, handleSignedOut)
@@ -37,8 +46,7 @@ export function AuthProvider() {
       alert(`You are still signed in: ${err.message}`)
       return
     }
-    workOrderStore.clearLocal()
-    employeeStore.clearLocal()
+    clearRecords()
     setCurrentUser(null)
   }
 
