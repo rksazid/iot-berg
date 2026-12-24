@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
-import { workOrderStore } from '../lib/workOrderStore'
-import { employeeStore } from '../lib/employeeStore'
+import { verifyDocument } from '../lib/verifyDocument'
 import { formatCurrencyBDT } from '../lib/numberToWords'
 import { generateQrDataUrl } from '../lib/qrCode'
 import { compileReceiptHtml } from '../lib/receiptPdfCompiler'
@@ -20,101 +19,35 @@ export function VerifyReceiptPage() {
   const activeId = docQuery || receiptId || null
 
   const [lookupInput, setLookupInput] = useState('')
-  const [receipt, setReceipt] = useState(null)
-  const [employeeDoc, setEmployeeDoc] = useState(null)
-  const [isLoading, setIsLoading] = useState(Boolean(activeId))
+  const [result, setResult] = useState(null)
+  const [attempt, setAttempt] = useState(0)
   const [qrCodeUrl, setQrCodeUrl] = useState('')
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false)
   const [pdfError, setPdfError] = useState(null)
 
   useEffect(() => {
     let active = true
-    async function load() {
-      if (!activeId) {
-        setReceipt(null)
-        setEmployeeDoc(null)
-        setIsLoading(false)
-        return
-      }
-      setIsLoading(true)
-
-      // 1. Check if activeId matches an Employee Document (e.g. IB-APP, IB-INT, IB-DOC)
-      const isDocCandidate = /^IB-(APP|INT|DOC)/i.test(activeId) || Boolean(docQuery)
-      if (isDocCandidate) {
-        const localDoc = employeeStore.getAllDocuments().find(
-          (d) =>
-            d.documentRef?.toLowerCase() === activeId.toLowerCase() ||
-            d.id?.toLowerCase() === activeId.toLowerCase(),
-        )
-        if (localDoc && active) {
-          setEmployeeDoc(localDoc)
-          setReceipt(null)
-          generateQrDataUrl(window.location.href, { width: 140, margin: 1 }).then((qr) => {
-            if (active) setQrCodeUrl(qr)
-          })
-          setIsLoading(false)
-          return
-        }
-
-        // Try syncing from cloud to check for newest document
-        const cloudData = await employeeStore.syncFromCloud()
-        const cloudDoc = (cloudData?.documents || []).find(
-          (d) =>
-            d.documentRef?.toLowerCase() === activeId.toLowerCase() ||
-            d.id?.toLowerCase() === activeId.toLowerCase(),
-        )
-        if (cloudDoc && active) {
-          setEmployeeDoc(cloudDoc)
-          setReceipt(null)
-          generateQrDataUrl(window.location.href, { width: 140, margin: 1 }).then((qr) => {
-            if (active) setQrCodeUrl(qr)
-          })
-          setIsLoading(false)
-          return
-        }
-      }
-
-      // 2. Receipt Lookup Path
-      const cached = workOrderStore.getReceipt(activeId)
-      if (cached && active) {
-        setReceipt(cached)
-        setEmployeeDoc(null)
-        generateQrDataUrl(window.location.href, { width: 140, margin: 1 }).then((qr) => {
-          if (active) setQrCodeUrl(qr)
-        })
-      }
-
-      const fresh = await workOrderStore.fetchReceiptById(activeId)
-      if (active) {
-        if (fresh) {
-          setReceipt(fresh)
-          setEmployeeDoc(null)
-          generateQrDataUrl(window.location.href, { width: 140, margin: 1 }).then((qr) => {
-            if (active) setQrCodeUrl(qr)
-          })
-        } else if (!isDocCandidate) {
-          // As a fallback, check if activeId was actually an employee document
-          const docFallback = employeeStore.getAllDocuments().find(
-            (d) =>
-              d.documentRef?.toLowerCase() === activeId.toLowerCase() ||
-              d.id?.toLowerCase() === activeId.toLowerCase(),
-          )
-          if (docFallback) {
-            setEmployeeDoc(docFallback)
-            setReceipt(null)
-          } else {
-            setReceipt(null)
-            setEmployeeDoc(null)
-          }
-        }
-        setIsLoading(false)
-      }
+    setResult(null)
+    setQrCodeUrl('')
+    setPdfError(null)
+    if (activeId) {
+      verifyDocument(activeId).then((next) => {
+        if (active) setResult({ ...next, id: activeId })
+      })
+      generateQrDataUrl(window.location.href, { width: 140, margin: 1 }).then((qr) => {
+        if (active) setQrCodeUrl(qr)
+      })
     }
-    load()
     return () => {
       active = false
     }
-  }, [activeId, docQuery])
+  }, [activeId, attempt])
+
+  // A result for the previous number must not show under a new one.
+  const current = result?.id === activeId ? result : null
+  const hasDetails = current?.verdict === 'genuine' || current?.verdict === 'pending'
+  const receipt = hasDetails && current.kind === 'receipt' ? current.record : null
+  const employeeDoc = hasDetails && current.kind === 'letter' ? current.record : null
 
   const handleLookupSubmit = (e) => {
     e.preventDefault()
@@ -229,7 +162,7 @@ export function VerifyReceiptPage() {
     )
   }
 
-  if (isLoading && !receipt && !employeeDoc) {
+  if (!current) {
     return (
       <div className="page page-verify">
         <header className="page-head" role="status">
@@ -310,15 +243,29 @@ export function VerifyReceiptPage() {
   }
 
   if (!receipt) {
+    const isMissing = current.verdict === 'missing'
     return (
       <div className="page page-verify">
-        <header className="page-head">
-          <h1>No document with this number</h1>
+        <header className="page-head" role="status">
+          <h1>{isMissing ? 'No document with this number' : 'We could not verify this document'}</h1>
           <p>
-            We have no record of <code>{activeId}</code>. Check it against the printed copy, including the dashes.
+            {isMissing && (
+              <>We have no record of <code>{activeId}</code>. Check it against the printed copy, including the dashes.</>
+            )}
+            {current.verdict === 'unreachable' && (
+              <>The registry did not answer, so we cannot say if <code>{activeId}</code> is genuine. Try again in a minute.</>
+            )}
+            {current.verdict === 'unconfirmed' && (
+              <>There is a record for <code>{activeId}</code>, but it is not marked as approved. Contact IoT-Berg before you rely on it.</>
+            )}
           </p>
           <div className="actions">
-            <Link to="/verify" className="button button-primary">Try another number</Link>
+            {current.verdict === 'unreachable' && (
+              <button type="button" className="button button-primary" onClick={() => setAttempt((n) => n + 1)}>
+                Try again
+              </button>
+            )}
+            <Link to="/verify" className={isMissing ? 'button button-primary' : 'text-link'}>Try another number</Link>
             <Link to="/" className="text-link">Go to the home page</Link>
           </div>
         </header>
@@ -326,7 +273,7 @@ export function VerifyReceiptPage() {
     )
   }
 
-  const isPending = receipt.status === 'pending_approval'
+  const isPending = current.verdict === 'pending'
   const signature = receipt.signatureUrl || receipt.signatureDataUrl
   const signatoryName = receipt.signatoryName || 'MD. Rezaul Karim'
   const hasAddons = receipt.totalAdditionalCharges > 0 || receipt.serverCharge > 0 || receipt.maintenanceCharge > 0
